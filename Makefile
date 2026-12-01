@@ -1,0 +1,21 @@
+PY = .venv/bin/python
+
+# Un comando para reproducir todo: make todo
+todo: pruebas trazas experimento
+
+.venv:
+	python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+pruebas: .venv
+	$(PY) pruebas.py
+
+trazas: .venv
+	$(PY) traza.py
+
+experimento: .venv
+	$(PY) experimento.py
+
+app: .venv
+	.venv/bin/streamlit run app.py
+
+.PHONY: todo pruebas trazas experimento app

@@ -8,6 +8,9 @@ Una asignación es una lista a de largo n + 1 (a[0] no se usa) con a[i] ∈ {Tru
 import itertools
 import re
 
+import numpy as np
+from scipy.optimize import Bounds, LinearConstraint, milp
+
 
 def generar_3sat(n, m, rng):
     """m cláusulas al azar sobre n ≥ 3 variables, con un random.Random(semilla)."""
@@ -40,6 +43,36 @@ def verificador_B(F, n, a):
     if len(a) != n + 1:
         return False
     return all(any(a[abs(l)] == (l > 0) for l in c) for c in F)
+
+
+def programa_B_directo(F, n):
+    """(3.1) 3-SAT directo, sin pasar por A: y_i ∈ {0,1} por variable (y_i = 1 ⇔ x_i verdadera) y, por cláusula,
+    Σ_{x_i en la cláusula} y_i + Σ_{¬x_i en la cláusula} (1 − y_i) ≥ 1.
+
+    Pasando las constantes a la derecha: Σ ±y_i ≥ 1 − (#negados). n variables y |F| restricciones.
+    """
+    M = np.zeros((len(F), n))
+    lo = np.ones(len(F))
+    for j, c in enumerate(F):
+        for l in c:
+            M[j, abs(l) - 1] += 1 if l > 0 else -1
+            lo[j] -= l < 0
+    return M, lo
+
+
+def resolver_B_directo(F, n, limite=None):
+    """Devuelve (estado, asignación o None, res), con la misma lectura de estados que resolver_A."""
+    M, lo = programa_B_directo(F, n)
+    res = milp(c=np.zeros(n), integrality=np.ones(n), bounds=Bounds(0, 1),
+               constraints=LinearConstraint(M, lo, np.inf), options={"time_limit": limite} if limite else None)
+    if res.status == 0:
+        a = [False, *(bool(v) for v in np.round(res.x).astype(int))]
+        if not verificador_B(F, n, a):
+            raise RuntimeError(f"el solver devolvió algo que no pasa el verificador: {res.x}")
+        return "si", a, res
+    if res.status == 2:
+        return "no", None, res
+    return "indeterminado", None, res
 
 
 def fuerza_bruta_B(F, n):

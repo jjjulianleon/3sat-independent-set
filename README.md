@@ -14,14 +14,20 @@ respuesta de vuelta. Reducción: Dasgupta, Papadimitriou y Vazirani, *Algorithms
 | `app.py` | App interactiva: instancia → f(x) → milp → h(S) → verificador, otras soluciones y relajación |
 | `hito/` | Hito de control del 1 de diciembre |
 
+| `experimento.py` | Parte 3: viaje por A frente a 3-SAT directo (`tres_sat.resolver_B_directo`) |
+| `HIPOTESIS.md` | Hipótesis (3.2), escrita y con commit antes de correr el experimento |
+
 ## Reproducir
 
+Un comando crea el entorno (Python 3.12, versiones fijadas en `requirements.txt`) y corre las
+baterías, las trazas y el experimento:
+
 ```bash
-python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python pruebas.py && .venv/bin/python traza.py
+make todo
 ```
 
-Python 3.12, versiones fijadas en `requirements.txt`.
+Por partes: `make pruebas`, `make trazas`, `make experimento`. Prueba rápida del experimento:
+`.venv/bin/python experimento.py --rapido`.
 
 ## App interactiva
 
