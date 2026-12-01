@@ -20,7 +20,7 @@ def formula(F):
     return " ∧ ".join("(" + " ∨ ".join(literal(l) for l in c) + ")" for c in F)
 
 
-def dibujar(F, aristas, etiquetas, S, ruta):
+def dibujar(F, aristas, etiquetas, S=()):
     """Un triángulo por cláusula; aristas entre literales opuestos en rojo punteado; S en verde."""
     pos = {}
     for j in range(len(F)):
@@ -42,8 +42,7 @@ def dibujar(F, aristas, etiquetas, S, ruta):
     ax.set_axis_off()
     ax.set_ylim(-0.8, 2.1)
     fig.tight_layout()
-    fig.savefig(ruta, dpi=200)
-    plt.close(fig)
+    return fig
 
 
 def traza(F, n, nombre):
@@ -65,7 +64,9 @@ def traza(F, n, nombre):
         a = h(S, etiquetas, n)
         print("h(S) =", {f"x{i}": a[i] for i in range(1, n + 1)}, "  verificador_B:", verificador_B(F, n, a))
         Path("figuras").mkdir(exist_ok=True)
-        dibujar(F, aristas, etiquetas, S, f"figuras/traza_{nombre}.png")
+        fig = dibujar(F, aristas, etiquetas, S)
+        fig.savefig(f"figuras/traza_{nombre}.png", dpi=200)
+        plt.close(fig)
         print(f"  figura: figuras/traza_{nombre}.png")
     st, x = relajacion_A(nv, aristas, k)
     print(f"Relajación lineal: status = {st}, x = {[round(float(v), 3) for v in x] if x is not None else None}")

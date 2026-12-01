@@ -11,6 +11,7 @@ respuesta de vuelta. Reducción: Dasgupta, Papadimitriou y Vazirani, *Algorithms
 | `reduccion.py` | `f`, `h` y `resolver_B(x) = h(resolver_A(f(x)))` |
 | `pruebas.py` | Baterías (1.4) y (2.5), y `h` sobre todas las soluciones de `f(x)` |
 | `traza.py` | Trazas «sí» y «no» paso a paso; figura en `figuras/` |
+| `app.py` | App interactiva: instancia → f(x) → milp → h(S) → verificador, otras soluciones y relajación |
 | `hito/` | Hito de control del 1 de diciembre |
 
 ## Reproducir
@@ -21,3 +22,16 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 Python 3.12, versiones fijadas en `requirements.txt`.
+
+## App interactiva
+
+Local: `.venv/bin/streamlit run app.py` y abrir http://localhost:8501.
+
+Con Docker (no necesita Python instalado):
+
+```bash
+docker build -t idavuelta . && docker run --rm -p 8501:8501 idavuelta
+```
+
+Para la demo en vivo: en la barra lateral, «Escribir», y pegar la fórmula, una cláusula por línea
+(`1 -2 3`) o con paréntesis (`(x1 ∨ ¬x2 ∨ x3) ∧ (¬x1 ∨ x2 ∨ x3)`).

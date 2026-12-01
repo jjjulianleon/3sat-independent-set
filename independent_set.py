@@ -17,23 +17,27 @@ def verificador_A(n, aristas, k, S):
     return not any(u in S and v in S for u, v in aristas)
 
 
-def programa_A(n, aristas, k):
+def programa_A(n, aristas, k, excluir=()):
     """Formulación (1.2): x_v ∈ {0,1} por vértice; x_u + x_v ≤ 1 por arista; Σ x_v ≥ k.
 
     Factibilidad, sin objetivo. n variables y |E| + 1 restricciones.
     Devuelve la matriz M y las cotas lo ≤ M x ≤ hi.
+    `excluir` agrega, por cada S ya encontrado, el corte Σ_{v∈S} x_v ≤ |S| − 1, que prohíbe S
+    (y todo superconjunto suyo). Sirve para pedirle al solver OTRAS soluciones de la misma instancia.
     """
-    M = np.zeros((len(aristas) + 1, n))
+    M = np.zeros((len(aristas) + 1 + len(excluir), n))
     for r, (u, v) in enumerate(aristas):
         M[r, u] = M[r, v] = 1
-    M[-1, :] = 1
-    lo = [-np.inf] * len(aristas) + [k]
-    hi = [1] * len(aristas) + [np.inf]
+    M[len(aristas), :] = 1
+    for r, S in enumerate(excluir, start=len(aristas) + 1):
+        M[r, list(S)] = 1
+    lo = [-np.inf] * len(aristas) + [k] + [-np.inf] * len(excluir)
+    hi = [1] * len(aristas) + [np.inf] + [len(S) - 1 for S in excluir]
     return M, lo, hi
 
 
-def _correr(n, aristas, k, entero, limite):
-    M, lo, hi = programa_A(n, aristas, k)
+def _correr(n, aristas, k, entero, limite, excluir=()):
+    M, lo, hi = programa_A(n, aristas, k, excluir)
     return milp(
         c=np.zeros(n),
         integrality=np.ones(n) if entero else np.zeros(n),
@@ -43,15 +47,15 @@ def _correr(n, aristas, k, entero, limite):
     )
 
 
-def resolver_A(n, aristas, k, limite=None):
+def resolver_A(n, aristas, k, limite=None, excluir=()):
     """Devuelve (estado, S, res) con estado en {"si", "no", "indeterminado"}.
 
     El solver no se cree: estado 0 se redondea y se verifica; solo el estado 2 es «no»;
     cualquier otro (límite de tiempo, «Solve error») es «indeterminado».
     """
-    if k <= 0:
+    if k <= 0 and not excluir:
         return "si", [], None  # S = ∅ basta; no hace falta solver
-    res = _correr(n, aristas, k, entero=True, limite=limite)
+    res = _correr(n, aristas, k, entero=True, limite=limite, excluir=excluir)
     if res.status == 0:
         x = np.round(res.x).astype(int)
         S = [v for v in range(n) if x[v] == 1]
