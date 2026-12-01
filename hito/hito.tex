@@ -1,0 +1,109 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,graphicx,booktabs,enumitem}
+\usepackage[spanish,es-noshorthands]{babel}
+\setlist{itemsep=1pt,topsep=2pt}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\newcommand{\Nx}{\neg x}
+
+\begin{document}
+\begin{center}
+{\large\textbf{CMP-4007 Algoritmos Avanzados --- Proyecto Final: hito de control}}\\[2pt]
+Julián León y María Emilia Granda \quad·\quad 1 de diciembre de 2026
+\end{center}
+
+\section*{1. Par asignado}
+\textbf{Par 1: 3-SAT $\to$ Independent Set} (B = 3-SAT, A = Independent Set). Reducción de
+Dasgupta, Papadimitriou y Vazirani, \emph{Algorithms}, §8.3, págs.~263--265.
+Solver: \texttt{scipy.optimize.milp} (HiGHS), scipy 1.18.1, Python 3.12.
+
+\section*{2. Formulación de A como programa entero (1.2)}
+\textbf{A (decisión).} Entrada: grafo $G=(V,E)$ con $V=\{0,\dots,N-1\}$ y un entero $k$.
+¿Existe $S\subseteq V$ con $|S|\ge k$ y sin aristas entre vértices de $S$?
+
+\textbf{Variables.} Una $x_v\in\{0,1\}$ por vértice; $x_v=1$ significa «$v\in S$».
+
+\textbf{Restricciones.}
+\[
+x_u + x_v \le 1 \quad \text{para cada arista } uv\in E, \qquad\qquad \sum_{v\in V} x_v \ge k .
+\]
+\textbf{Objetivo.} Ninguno: es un problema de factibilidad (\texttt{c = 0}).
+
+\textbf{Tamaño.} $N$ variables y $|E|+1$ restricciones, polinomial en el tamaño de $(G,k)$.
+
+\textbf{Lectura del certificado.} $S = \{\,v : \operatorname{round}(x_v)=1\,\}$. El resultado de
+\texttt{milp} se redondea y se pasa por \texttt{verificador\_A}, que en aritmética entera comprueba
+$|S|\ge k$ y que ninguna arista tenga sus dos extremos en $S$, en $O(|S|+|E|)$. Solo el estado 0
+se lee como «sí» (después de verificar) y solo el estado 2 como «no»; cualquier otro estado es
+«indeterminado».
+
+\section*{3. Traza sobre una instancia pequeña}
+\textbf{Instancia «sí».} $x = (x_1\lor \Nx_2\lor x_3)\land(\Nx_1\lor x_2\lor x_3)\land(\Nx_1\lor \Nx_2\lor \Nx_3)$,
+con $n=3$ variables y $m=3$ cláusulas.
+
+\begin{minipage}[t]{0.50\textwidth}\vspace{0pt}
+\includegraphics[width=\textwidth]{../figuras/traza_si.png}\\[-2pt]
+{\footnotesize Figura 1. $f(x)$: un triángulo por cláusula (gris) y aristas entre literales
+opuestos (rojo). En verde, el $S$ que devolvió \texttt{milp}.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}\vspace{0pt}\small
+\begin{tabular}{@{}ll@{}}\toprule
+$f(x)$ & $N=9$, $|E|=15$, $k=m=3$\\
+Triángulos & 01, 02, 12; 34, 35, 45; 67, 68, 78\\
+Opuestos & 03, 06, 14, 28, 47, 58\\
+Programa & 9 variables, 16 restricciones\\
+\texttt{milp} & status 0 (óptimo) \\
+$x$ redondeado & $(0,0,1,0,1,0,1,0,0)$\\
+$S$ & $\{2,4,6\} = \{x_3,\ x_2,\ \Nx_1\}$\\
+\texttt{verificador\_A} & aprobado\\
+$h(S)$ & $x_1=\text{F},\ x_2=\text{V},\ x_3=\text{V}$\\
+\texttt{verificador\_B} & aprobado\\\bottomrule
+\end{tabular}
+\end{minipage}
+
+\smallskip
+\textbf{Instancia «no».} Las 8 cláusulas posibles sobre $x_1,x_2,x_3$ (cada asignación viola
+exactamente una). $f(x)$ tiene $N=24$ y $|E|=72$, con $k=8$. \texttt{milp} termina con
+\textbf{status 2} («The problem is infeasible»), así que la respuesta es «no». En cambio, la
+relajación lineal de ese mismo programa es factible (status 0, con valores en $\{0,\tfrac13,\tfrac23\}$):
+es el caso concreto que pide (1.5).
+
+\section*{4. Esbozo de $f$ y $h$}
+\textbf{$f$ (traducción).} Dada una fórmula $x$ con $m$ cláusulas de exactamente tres literales,
+$f(x)=(G,k)$ crea un vértice por aparición de literal, de modo que el vértice $3j+p$ es el literal $p$
+de la cláusula $j$. Luego une los tres vértices de cada cláusula en un triángulo, une cada par de
+vértices con literales opuestos ($x_i$ y $\Nx_i$) y fija $k=m$ (DPV, pág.~264). El grafo tiene
+$N=3m$ vértices y como mucho $3m+\binom{3m}{2}=O(m^2)$ aristas, y se construye en $O(m^2)$
+comparando cada par de vértices.
+
+\textbf{$h$ (regreso).} Dado cualquier independiente $S$ de $G$ con $|S|\ge m$, se asigna $x_i=$ V si
+$S$ contiene un vértice con literal $x_i$, y $x_i=$ F si contiene uno con $\Nx_i$; las variables que
+$S$ no toca quedan en F (cualquier valor sirve). Costo $O(n+|S|)$.
+
+\textbf{Por qué funciona para \emph{toda} solución $S$ (idea de la prueba, DPV pág.~265).}
+\begin{enumerate}[label=(\arabic*)]
+\item Cada triángulo admite a lo sumo un vértice de $S$. Como $|S|\ge m$ y hay $m$ triángulos, $S$ tiene
+\emph{exactamente} uno por cláusula.
+\item $S$ nunca contiene a $x_i$ y a $\Nx_i$ a la vez, porque están unidos por una arista; por eso $h$
+está bien definida.
+\item Cada cláusula tiene en $S$ un literal al que $h$ da valor V, así que la fórmula queda
+satisfecha. El argumento no depende de qué $S$ devuelva el solver.
+\end{enumerate}
+\textbf{Dirección «$x$ sí $\Rightarrow f(x)$ sí».} Dada una asignación que satisface $x$, se elige en
+cada cláusula un literal verdadero. Los $m$ vértices elegidos están en triángulos distintos y no son
+opuestos (ambos son verdaderos), así que forman un independiente de tamaño $m$. La dirección
+contraria es (1)--(3).
+
+\textbf{Estado del código.} \texttt{reduccion.py} implementa $f$, $h$ y
+$\texttt{resolver\_B}(x)=h(\texttt{resolver\_A}(f(x)))$. Hay 40 grafos contra fuerza bruta (12 «sí»,
+28 «no»), 40 fórmulas contra fuerza bruta (32 «sí», 8 «no») y $h$ aplicada sobre \emph{todos} los
+independientes de tamaño $\ge m$ de 40 instancias $f(x)$ (778 soluciones). Todo coincide y todo
+certificado pasa su verificador. Esto es evidencia, no demostración.
+
+\medskip
+{\footnotesize\textbf{Fuentes y uso de IA.} Reducción: DPV §8.3. Enunciado del proyecto
+(004-ProyectoFinal.pdf). Se usó IA generativa (Claude) como apoyo para revisar el enunciado, preparar el
+código y redactar este borrador; los resultados numéricos provienen de ejecutar el código del
+repositorio, no de texto generado. Se adjunta el transcript del uso.}
+\end{document}
