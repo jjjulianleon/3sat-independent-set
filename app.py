@@ -24,12 +24,11 @@ EJEMPLOS = {
 }
 
 st.set_page_config(page_title="3-SAT → Independent Set", layout="wide")
-st.title("Ida y vuelta: 3-SAT → Independent Set")
-st.caption("x de B (3-SAT) —f→ f(x) de A (Independent Set) —milp→ S —h→ h(S), comprobada por verificador_B. "
-           "Reducción: Dasgupta, Papadimitriou y Vazirani, §8.3.")
+st.markdown("<style>.block-container{padding-top:2.6rem;padding-bottom:0}</style>", unsafe_allow_html=True)  # que la demo entre en un proyector
 
 # ---------------------------------------------------------------- instancia x
 with st.sidebar:
+    st.markdown("**Ida y vuelta: 3-SAT → Independent Set**")
     st.header("Instancia x de 3-SAT")
     modo = st.radio("Origen", ["Escribir", "Ejemplo", "Generar con semilla"])
     if modo == "Escribir":
@@ -44,6 +43,7 @@ with st.sidebar:
         F_gen = generar_3sat(int(n_gen), int(m_gen), random.Random(int(semilla)))
         texto = "\n".join(" ".join(map(str, c)) for c in F_gen)
         st.code(texto if m_gen <= 30 else "\n".join(texto.splitlines()[:30]) + "\n…", language=None)
+    alto = st.slider("Alto de la demo (px)", 480, 900, 520, 20, help="Ajústenlo a la pantalla o al proyector.")
 
 try:
     F, n = leer_formula(texto)
@@ -71,16 +71,6 @@ def viaje(F, n, excluir=()):
 F = tuple(F)
 r = viaje(F, n)
 
-# ---------------------------------------------------------------- resumen
-c1, c2, c3, c4, c5 = st.columns(5)
-c1.metric("x: variables / cláusulas", f"{n} / {m}")
-c2.metric("f(x): vértices / aristas", f"{r['nv']} / {len(r['aristas'])}")
-c3.metric("milp: status", r["status"], {"si": "sí", "no": "no (infactible)", "indeterminado": "indeterminado"}[r["estado"]],
-          delta_color="off")
-c4.metric("Tiempo / nodos B&B", f"{r['seg']:.3f} s", f"{r['nodos'] if r['nodos'] is not None else '—'} nodos",
-          delta_color="off")
-c5.metric("verificador_B(h(S))", "aprobado" if r["ok_B"] else ("—" if r["estado"] != "si" else "FALLA"))
-
 t1, t2, t3 = st.tabs(["① Viaje paso a paso", "② Programa entero de A", "③ Extra: algoritmo genético"])
 
 
@@ -105,11 +95,20 @@ def datos_viaje():
 
 
 with t1:
-    st.caption("Clic dentro de la demo y avancen con → / ←, o con los botones. N muestra las notas.")
     html = DEMO.replace("/*VIAJE*/null/*FIN VIAJE*/", json.dumps(datos_viaje(), ensure_ascii=False))
-    st.iframe(html, height=780)
+    st.iframe(html, height=alto)
 
 with t2:
+    st.caption("x de B (3-SAT) —f→ f(x) de A (Independent Set) —milp→ S —h→ h(S), comprobada por verificador_B. "
+               "Reducción: Dasgupta, Papadimitriou y Vazirani, §8.3.")
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("x: variables / cláusulas", f"{n} / {m}")
+    c2.metric("f(x): vértices / aristas", f"{r['nv']} / {len(r['aristas'])}")
+    c3.metric("milp: status", r["status"], {"si": "sí", "no": "no (infactible)", "indeterminado": "indeterminado"}[r["estado"]],
+              delta_color="off")
+    c4.metric("Tiempo / nodos B&B", f"{r['seg']:.3f} s", f"{r['nodos'] if r['nodos'] is not None else '—'} nodos",
+              delta_color="off")
+    c5.metric("verificador_B(h(S))", "aprobado" if r["ok_B"] else ("—" if r["estado"] != "si" else "FALLA"))
     st.latex(r"x_v \in \{0,1\}\ \ \forall v, \qquad x_u + x_v \le 1\ \ \forall uv \in E, \qquad \sum_v x_v \ge k")
     M, _, _ = programa_A(r["nv"], r["aristas"], r["k"])
     st.write(f"{M.shape[1]} variables, {M.shape[0]} restricciones ({len(r['aristas'])} de arista + 1 de tamaño). "

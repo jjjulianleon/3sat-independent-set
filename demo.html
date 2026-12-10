@@ -134,6 +134,17 @@ svg text{font-family:var(--body);font-weight:700;text-anchor:middle;dominant-bas
 .al{fill:var(--A);font-family:var(--mono)}
 .cl{fill:var(--B);font-family:var(--mono)}
 
+/* pantallas bajas (la demo dentro de la app, en un proyector): menos alto en cabecera y pie, más figura */
+@media (max-height:640px) and (min-width:761px){
+ #rt{max-height:78px}
+ #prog{padding-top:4px}
+ #head{padding:2px 24px 2px}
+ #idea{font-size:30px}
+ footer{padding:4px 24px 6px}
+ footer button{min-height:36px;font-size:16px;white-space:nowrap;padding:0 14px}
+ #count{font-size:13px;white-space:nowrap}
+ .box{font-size:21px;padding:10px 14px}
+}
 @media (max-width:760px){
  body{height:auto;min-height:100dvh;overflow:auto;font-size:18px}
  #route{padding:2px 16px 0}
@@ -293,6 +304,22 @@ function verifier(title,rows,a){
  const d=H(`<ul class="chk"><h3>${title}</h3>${rows.map(r=>`<li><span class="mk"></span><span>${r}</span></li>`).join("")}</ul>`,"",a);
  const li=[...d.querySelectorAll("li")];
  return (i,ok,txt)=>{li[i].className=ok?"ok":"no";li[i].querySelector(".mk").textContent=ok?"✓":"✗";if(txt)li[i].lastChild.innerHTML=txt};
+}
+// laboratorio: S armado a mano y verificadores en vivo (escena Laboratorio y modo viaje)
+function laboratorio(c,a){
+ c.info=H("","hint",a);c.chk=verifier("verificador_A",["",""],a);c.hl=H("","line new",a);c.ver=H("","verdict wait",a);
+ c.render=()=>{
+   const g=c.g,Sl=[...c.S],R=verA(g.N,g.E,g.k,Sl);g.sel(Sl);g.allV("bad",false);g.allE("bad",false);
+   R.bad.forEach(([u,v])=>{g.e(u,v).classList.add("bad");g.vc(u,"bad");g.vc(v,"bad")});
+   c.chk(0,R.okSize,`|S| = ${R.size} ≥ k = ${g.k}`);c.chk(1,!R.bad.length,R.bad.length?`${R.bad.length} arista(s) dentro de S`:"Ninguna arista dentro de S");
+   g.allV("tru",false);
+   if(R.ok){const as=hS(Sl,g.lab,g.n),RB=verB(g.F,as);g.lab.forEach((l,j)=>valor(as,l)&&g.vc(j,"tru"));
+    c.hl.innerHTML=`h(S): ${asig(as,g.n)}`;c.ver.className="verdict "+(RB.ok?"yes":"no");c.ver.innerHTML=RB.ok?"verificador_B: h(S) satisface x ✓":"verificador_B: falla ✗"}
+   else{c.hl.innerHTML="h se aplica cuando S es solución de f(x).";c.ver.className="verdict wait";c.ver.textContent="Todavía no es solución de f(x)."}
+  };
+ c.build=F=>{svg.innerHTML="";c.g=FG(F,{click:true});c.S=new Set();
+  c.info.textContent=`n = ${c.g.n}, m = ${F.length} → f(x): ${c.g.N} vértices, ${c.g.E.length} aristas, k = ${c.g.k}.`;c.render()};
+ svg.onclick=e=>{const v=e.target.closest(".v.clk");if(!v||!c.g)return;const i=+v.dataset.i;c.S.has(i)?c.S.delete(i):c.S.add(i);c.render()};
 }
 // curva de convergencia del AG: mejor |S| por generación
 function chartAG(c,r,a){
@@ -518,29 +545,18 @@ let SC=[
  (c,a)=>{
   const ui=H(`<textarea rows="3" aria-label="Fórmula">${SI.F.map(cl=>cl.join(" ")).join("\n")}</textarea>
    <div class="btns" style="margin-top:6px"><button data-x="d">Dibujar</button><button data-x="si">Ejemplo «sí»</button><button data-x="no">Ejemplo «no»</button><button data-x="r">Al azar</button></div>`,"",a);
-  c.info=H("","hint",a);c.chk=verifier("verificador_A",["",""],a);c.hl=H("","line new",a);c.ver=H("","verdict wait",a);
+  laboratorio(c,a);
   const q=H(`<div class="btns"><button id="lbus">Buscar S (fuerza bruta)</button><button id="lclr">Limpiar S</button></div><p class="hint" style="margin-top:4px">Toca vértices para meterlos o sacarlos de S. En la demo en vivo se usa milp (make app).</p>`,"",a);
   const ta=ui.querySelector("textarea");
-  const render=()=>{
-   const g=c.g,Sl=[...c.S],R=verA(g.N,g.E,g.k,Sl);g.sel(Sl);g.allV("bad",false);g.allE("bad",false);
-   R.bad.forEach(([u,v])=>{g.e(u,v).classList.add("bad");g.vc(u,"bad");g.vc(v,"bad")});
-   c.chk(0,R.okSize,`|S| = ${R.size} ≥ k = ${g.k}`);c.chk(1,!R.bad.length,R.bad.length?`${R.bad.length} arista(s) dentro de S`:"Ninguna arista dentro de S");
-   g.allV("tru",false);
-   if(R.ok){const as=hS(Sl,g.lab,g.n),RB=verB(g.F,as);g.lab.forEach((l,j)=>valor(as,l)&&g.vc(j,"tru"));
-    c.hl.innerHTML=`h(S): ${asig(as,g.n)}`;c.ver.className="verdict "+(RB.ok?"yes":"no");c.ver.innerHTML=RB.ok?"verificador_B: h(S) satisface x ✓":"verificador_B: falla ✗"}
-   else{c.hl.innerHTML="h se aplica cuando S es solución de f(x).";c.ver.className="verdict wait";c.ver.textContent="Todavía no es solución de f(x)."}
-  };
   const build=()=>{let F;try{F=parseF(ta.value)}catch(e){c.info.textContent="Fórmula inválida: "+e.message;return}
    if(F.length>8){c.info.textContent=`Tiene ${F.length} cláusulas; para dibujar, máximo 8.`;return}
-   svg.innerHTML="";c.g=FG(F,{click:true});c.S=new Set();
-   c.info.textContent=`n = ${c.g.n}, m = ${F.length} → f(x): ${c.g.N} vértices, ${c.g.E.length} aristas, k = ${c.g.k}.`;render()};
+   c.build(F)};
   ui.onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=b.dataset.x;
    if(x==="si")ta.value=SI.F.map(cl=>cl.join(" ")).join("\n");else if(x==="no")ta.value=NO.F.map(cl=>cl.join(" ")).join("\n");
    else if(x==="r"){const n=3+Math.floor(Math.random()*3);ta.value=azar(n,3+Math.floor(Math.random()*4)).map(cl=>cl.join(" ")).join("\n")}
    build()};
-  q.querySelector("#lbus").onclick=()=>{if(!c.g)return;const r=findIS(c.g.N,c.g.E,c.g.k);if(r){c.S=new Set(r);render()}else{c.S=new Set();render();c.ver.className="verdict no";c.ver.textContent="No existe S con |S| ≥ k: f(x) es «no», así que x es «no»."}};
-  q.querySelector("#lclr").onclick=()=>{c.S=new Set();render()};
-  svg.onclick=e=>{const v=e.target.closest(".v.clk");if(!v||!c.g)return;const i=+v.dataset.i;c.S.has(i)?c.S.delete(i):c.S.add(i);render()};
+  q.querySelector("#lbus").onclick=()=>{if(!c.g)return;const r=findIS(c.g.N,c.g.E,c.g.k);if(r){c.S=new Set(r);c.render()}else{c.S=new Set();c.render();c.ver.className="verdict no";c.ver.textContent="No existe S con |S| ≥ k: f(x) es «no», así que x es «no»."}};
+  q.querySelector("#lclr").onclick=()=>{c.S=new Set();c.render()};
   build()}
  ]}
 ];
@@ -626,6 +642,11 @@ function escenasViaje(V){
    H(`<div class="counter"><b>${st}</b><span>milp: status ${V.status} · ${V.seg.toFixed(3)} s${V.nodos!=null?` · ${V.nodos} nodos`:""}</span><span class="f">${V.estado==="si"?"h(S) pasó verificador_B.":V.estado==="no"?"Estado 2: infactible.":"El solver no terminó: no es un «no»."}</span></div>`,"",a);
    if(fb)say(fb,a)}
   ]});
+  if(m<=8)L.push({name:"Laboratorio",at:["X","FX","MILP","S","HS","OK","NO"],tok:"S",ref:"Pruébenlo",key:true,idea:"Laboratorio: armen su propio S",
+  note:"Toquen vértices para meterlos o sacarlos de S; los verificadores responden en vivo. «S de milp» pone la solución que devolvió el solver.",
+  steps:[(c,a)=>{laboratorio(c,a);
+   const q=H(`<div class="btns">${V.estado==="si"?'<button data-s="milp">S de milp</button>':""}<button data-s="">Limpiar S</button></div><p class="hint" style="margin-top:4px">Toquen vértices para meterlos o sacarlos de S.</p>`,"",a);
+   c.build(V.F);q.onclick=e=>{const b=e.target.closest("button");if(!b)return;c.S=new Set(b.dataset.s?V.S:[]);c.render()}}]});
  return L;
 }
 if(VIAJE)SC=escenasViaje(VIAJE);
@@ -663,7 +684,7 @@ function go(s,step,a){
  document.body.classList.remove("replay");
  if(a)sc.steps[step](c,true);
  [...prog.children].forEach((b,i)=>{b.className="chip"+(i===s?" cur":i<s?" done":"");b.firstChild.style.transform=`scaleX(${i<s?1:i===s?(step+1)/sc.steps.length:0})`});
- prog.children[s].scrollIntoView({block:"nearest",inline:"nearest"});
+ {const ch=prog.children[s];prog.scrollLeft+=ch.getBoundingClientRect().left-prog.getBoundingClientRect().left-(prog.clientWidth-ch.offsetWidth)/2} // sin scrollIntoView: movía también la página de la app
  $("#count").textContent=`Escena ${s+1} de ${SC.length} · paso ${step+1} de ${sc.steps.length}`;
  $("#prev").disabled=s===0&&step===0;
  $("#next").disabled=s===SC.length-1&&step===sc.steps.length-1;
