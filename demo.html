@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-SAT → Independent Set</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F3F5F9;--card:#fff;--ink:#1B1F3B;--mut:#5A6078;--rule:#D9DEEA;--grid:#E6EAF2;--B:#B5179E;--A:#0E7C86;--si:#1F8A4C;--no:#D1323F;--tri:#9AA2B8;
+ --disp:"Bricolage Grotesque",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:21px/1.4 var(--body);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+button{font:inherit;font-size:19px;font-weight:700;min-height:46px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{background:#E9ECF4}
+button:focus-visible{outline:3px solid var(--A);outline-offset:2px}
+button:disabled{opacity:.3;cursor:default}
+button.pri,button[aria-pressed=true]{background:var(--ink);color:#fff}
+textarea{font:19px/1.35 var(--mono);width:100%;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);resize:vertical}
+
+/* mapa de ruta: la firma de la demo */
+#route{flex:none;padding:10px 24px 0}
+#rt{width:100%;height:auto;display:block;max-height:118px}
+#rt .trk{fill:none;stroke:var(--rule);stroke-width:7;stroke-linecap:round;transition:stroke .5s}
+#rt .trk.ida.lit{stroke:var(--B)}
+#rt .trk.vta.lit{stroke:var(--A)}
+#rt .trk.nob.lit{stroke:var(--no)}
+#rt .st circle{fill:var(--paper);stroke:var(--ink);stroke-width:3;transition:fill .4s,r .4s}
+#rt .st.on circle{fill:var(--ink)}
+#rt .st text{font:700 15px var(--body);fill:var(--mut);text-anchor:middle;transition:fill .4s}
+#rt .st.on text{fill:var(--ink)}
+#rt .eg{font:700 14px var(--mono);fill:var(--mut);text-anchor:middle}
+#rt .eg.lit{fill:var(--ink)}
+#tok{fill:#fff;stroke:var(--ink);stroke-width:4;transition:transform .7s cubic-bezier(.6,0,.3,1)}
+
+#prog{display:flex;gap:2px;padding:6px 20px 0;overflow-x:auto;scrollbar-width:none;flex:none}
+.chip{flex:1 0 auto;min-height:34px;padding:0 10px;font-size:14px;font-weight:700;border:0;border-radius:8px;background:transparent;color:var(--mut);position:relative}
+.chip .fill{position:absolute;left:10px;right:10px;bottom:3px;height:3px;border-radius:3px;background:var(--rule);transform-origin:left;transform:scaleX(0);transition:transform .3s}
+.chip.done .fill{transform:scaleX(1);background:var(--ink)}
+.chip.cur{color:var(--ink);background:var(--card);box-shadow:0 0 0 2px var(--ink) inset}
+.chip.cur .fill{background:var(--A)}
+
+#head{flex:none;padding:8px 24px 6px}
+#eyebrow{margin:0;font:500 15px var(--mono);color:var(--A);letter-spacing:.04em;text-transform:uppercase}
+#idea{font:800 40px/1.06 var(--disp);letter-spacing:-.025em;margin:2px 0 0}
+#stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;padding:6px 24px 10px}
+#fig{min-height:0;display:flex;flex-direction:column;gap:6px;background:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;border:2px solid var(--ink);border-radius:20px;padding:8px 10px}
+#svg{flex:1;min-height:0;width:100%;display:block}
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;font-size:15px;color:var(--mut);background:var(--card);border-radius:10px;padding:2px 8px}
+.key[hidden]{display:none}
+.key i{display:inline-block;width:15px;height:15px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:2px solid var(--ink)}
+.key i.l{width:24px;height:0;border:0;border-radius:0;vertical-align:4px;border-top:4px solid var(--tri)}
+.key i.d{width:24px;height:0;border:0;border-radius:0;vertical-align:4px;border-top:3px dashed var(--B)}
+#side{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 4px 6px 0}
+#stage.full{grid-template-columns:minmax(0,1fr)}
+#stage.full #fig{display:none}
+#stage.full #side{max-width:1100px;width:100%;margin:0 auto;justify-content:center;gap:16px}
+#stage.full .line{font-size:27px}
+
+.line{margin:0;color:var(--mut);padding:2px 0 2px 14px;border-left:5px solid var(--rule)}
+.line.new{color:var(--ink);border-left-color:var(--A)}
+.in{animation:in .45s ease both}
+svg .in{animation:fade .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes fade{from{opacity:0}}
+b.r{color:var(--no)} b.g{color:var(--si)}
+sub{font-size:.7em}
+.tagline{font:500 16px var(--mono);color:var(--mut);margin:0}
+.box{border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:16px 20px;font-size:25px;line-height:1.3;box-shadow:5px 5px 0 var(--ink)}
+.box.sm{font-size:20px;padding:12px 16px;box-shadow:4px 4px 0 var(--ink)}
+.box.b{border-color:var(--B);box-shadow:4px 4px 0 var(--B)}
+.box.a{border-color:var(--A);box-shadow:4px 4px 0 var(--A)}
+.chk{list-style:none;margin:0;padding:10px 16px;border:2px solid var(--rule);border-radius:14px;background:var(--card)}
+.chk h3{margin:0 0 4px;font:500 15px var(--mono);color:var(--mut)}
+.chk li{display:grid;grid-template-columns:38px 1fr;gap:6px;padding:3px 0;align-items:start;font-size:19px}
+.mk{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;font-weight:800;margin-top:1px;transition:background .3s,border-color .3s}
+li.ok .mk,.row .mk{background:var(--si);border-color:var(--si);color:#fff}
+li.no .mk{background:var(--no);border-color:var(--no);color:#fff}
+.verdict{padding:12px 18px;border-radius:14px;font-weight:700;border:2px solid}
+.verdict.yes{border-color:var(--si);color:var(--si);background:#E8F5EC;box-shadow:4px 4px 0 var(--si)}
+.verdict.no{border-color:var(--no);color:#A51D2C;background:#FCEBEC;box-shadow:4px 4px 0 var(--no)}
+.verdict.wait{border-color:var(--rule);color:var(--mut);font-weight:700;background:var(--card)}
+.counter{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;padding:12px 18px;border:2px solid var(--ink);border-radius:16px;background:var(--card);box-shadow:4px 4px 0 var(--ink)}
+.counter b{font:800 54px/1 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.counter .f{flex-basis:100%;font-size:20px;color:var(--mut)}
+.row{display:grid;grid-template-columns:50px 1fr;gap:12px;align-items:start;font-size:24px}
+.row .mk{width:42px;height:42px;margin-top:2px;font-size:22px}
+.eq{text-align:center;font:800 38px var(--disp);letter-spacing:-.02em;padding:16px;border:3px solid var(--ink);border-radius:18px;background:var(--card);box-shadow:6px 6px 0 var(--A)}
+.src{font-size:17px;color:var(--mut);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btns button{min-height:40px;font-size:17px;padding:0 14px}
+.hint{font-size:17px;color:var(--mut);margin:0}
+.math{font:500 19px/1.5 var(--mono);background:var(--card);border:2px solid var(--rule);border-radius:12px;padding:8px 14px;white-space:pre-wrap;margin:0}
+table.t{border-collapse:collapse;font-size:18px;background:var(--card);font-variant-numeric:tabular-nums}
+table.t th,table.t td{border:1.5px solid var(--rule);padding:4px 10px;text-align:center}
+table.t th{background:#E9ECF4;font:700 14px var(--mono)}
+table.t td.bad{color:#A51D2C;font-weight:700}
+
+footer{flex:none;display:flex;align-items:center;gap:10px;padding:10px 24px 14px}
+#count{flex:1;text-align:center;font:500 15px var(--mono);color:var(--mut)}
+#notes{position:fixed;left:16px;right:16px;bottom:84px;background:var(--ink);color:#fff;padding:18px 22px;border-radius:16px;font-size:21px;box-shadow:0 12px 30px rgba(27,31,59,.35);margin:0}
+#notes[hidden]{display:none}
+#notes b{color:#7FE3EA}
+
+svg text{font-family:var(--body);font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.e{fill:none;stroke-linecap:round;transition:stroke .4s,stroke-width .4s,opacity .4s}
+.e.tri{stroke:var(--tri);stroke-width:3.5}
+.e.opp{stroke:var(--B);stroke-width:2.5;stroke-dasharray:7 5}
+.e.hot{stroke:var(--ink);stroke-width:7;stroke-dasharray:none}
+.e.bad{stroke:var(--no);stroke-width:7;stroke-dasharray:none;opacity:1}
+.e.off{opacity:.12}
+.hide{opacity:0}
+.v,.fade{transition:opacity .4s}
+.v circle{fill:#fff;stroke:var(--ink);stroke-width:2.5;transition:fill .4s,stroke .3s,stroke-width .3s}
+.v .lb{fill:var(--ink);font-family:var(--mono);font-weight:500}
+.v .ix{fill:var(--mut);font-weight:400}
+.v.sel circle{fill:var(--A)}
+.v.sel .lb{fill:#fff}
+.v.tru circle{stroke:var(--si);stroke-width:6}
+.v.bad circle{fill:var(--no)}
+.v.bad .lb{fill:#fff}
+.v.clk circle{cursor:pointer}
+.v .bd{font-size:16px;fill:var(--ink);font-family:var(--mono);paint-order:stroke;stroke:#fff;stroke-width:6px}
+.dim{opacity:.2;transition:opacity .5s}
+.bx{fill:#fff;stroke:var(--ink);stroke-width:2.5}
+.bx.bb{stroke:var(--B);stroke-width:3}
+.bx.ab{stroke:var(--A);stroke-width:3}
+.bx.mach{fill:#E9ECF4;stroke-dasharray:10 6;stroke-width:3}
+.bx.okb{fill:#E8F5EC;stroke:var(--si);stroke-width:3}
+.bx.nob{fill:#FCEBEC;stroke:var(--no);stroke-width:3}
+.arr{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;marker-end:url(#ah)}
+.sv{fill:var(--ink)}
+.al{fill:var(--A);font-family:var(--mono)}
+.cl{fill:var(--B);font-family:var(--mono)}
+
+@media (max-width:760px){
+ body{height:auto;min-height:100dvh;overflow:auto;font-size:18px}
+ #route{padding:8px 16px 0}
+ #prog{padding:4px 12px 0}
+ #head{padding:6px 16px 4px}
+ #idea{font-size:26px}
+ #stage{display:flex;flex-direction:column;gap:12px;padding:4px 16px 8px}
+ #svg{flex:none;height:auto;aspect-ratio:600/440}
+ #side{overflow:visible}
+ #stage.full .line,.box,.row{font-size:20px}
+ .eq{font-size:25px}
+ .counter b{font-size:40px}
+ footer{position:sticky;bottom:0;background:var(--paper);padding:8px 16px;flex-wrap:wrap}
+ footer button{font-size:16px;padding:0 12px}
+ #count{order:-1;flex-basis:100%}
+ .lg{display:none}
+ #notes{bottom:110px;font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header id="route"><svg id="rt" viewBox="0 0 1000 124" role="img" aria-label="Mapa del viaje de ida y vuelta"></svg></header>
+<nav id="prog" aria-label="Escenas"></nav>
+<div id="head"><p id="eyebrow"></p><h1 id="idea"></h1></div>
+<main id="stage">
+ <div id="fig">
+  <svg id="svg" viewBox="0 0 600 440" role="img" aria-label="Figura de la escena"></svg>
+  <div class="key" id="key"><span><i class="l"></i>triángulo = misma cláusula</span><span><i class="d"></i>literales opuestos</span><span><i style="background:var(--A)"></i>en S</span><span><i style="border:4px solid var(--si)"></i>literal verdadero</span></div>
+ </div>
+ <section id="side" aria-live="polite"></section>
+</main>
+<footer>
+ <button id="prev" aria-label="Anterior">←<span class="lg"> Anterior</span></button>
+ <button id="reset" aria-label="Reiniciar escena">↺<span class="lg"> Reiniciar escena</span></button>
+ <span id="count"></span>
+ <button id="notesBtn" aria-label="Notas del presentador">Notas<span class="lg"> (N)</span></button>
+ <button id="next" class="pri">Siguiente →</button>
+</footer>
+<p id="notes" hidden></p>
+
+<!-- Resultados reales de milp. Los escribe `python demo_datos.py`; no se editan a mano. -->
+<script>const D=/*DATOS*/{"scipy": "1.18.1", "si": {"F": [[1, -2, 3], [-1, 2, 3], [-1, -2, -3]], "n": 3, "N": 9, "E": 15, "k": 3, "restricciones": 16, "status": 0, "mensaje": "Optimization terminated successfully. (HiGHS Status 7: Optimal)", "estado": "si", "S": [2, 4, 6], "relajacion_status": 0, "relajacion_x": [0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0], "soluciones": [[2, 4, 6], [0, 4, 8], [2, 5, 7], [1, 5, 7], [0, 5, 7]]}, "no": {"F": [[1, 2, 3], [1, 2, -3], [1, -2, 3], [1, -2, -3], [-1, 2, 3], [-1, 2, -3], [-1, -2, 3], [-1, -2, -3]], "n": 3, "N": 24, "E": 72, "k": 8, "restricciones": 73, "status": 2, "mensaje": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)", "estado": "no", "S": null, "relajacion_status": 0, "relajacion_x": [0.0, 0.667, 0.333, 0.667, 0.0, 0.0, 0.667, 0.333, 0.333, 0.333, 0.0, 0.667, 0.333, 0.667, 0.333, 0.333, 0.0, 0.667, 0.333, 0.0, 0.333, 0.0, 0.333, 0.667], "soluciones": []}, "baterias": {"A_si": 12, "A_no": 28, "A_no_relajacion_factible": 3, "B_si": 32, "B_no": 8, "h_todas": 778, "h_solver": 200}, "tamanos": [{"n": 20, "m": 85, "directo_var": 20, "directo_res": 85, "viaA_var": 255, "viaA_res": 1080}, {"n": 40, "m": 170, "directo_var": 40, "directo_res": 170, "viaA_var": 510, "viaA_res": 2117}, {"n": 60, "m": 256, "directo_var": 60, "directo_res": 256, "viaA_var": 768, "viaA_res": 3211}, {"n": 80, "m": 341, "directo_var": 80, "directo_res": 341, "viaA_var": 1023, "viaA_res": 4306}, {"n": 100, "m": 426, "directo_var": 100, "directo_res": 426, "viaA_var": 1278, "viaA_res": 5340}, {"n": 150, "m": 639, "directo_var": 150, "directo_res": 639, "viaA_var": 1917, "viaA_res": 8027}, {"n": 200, "m": 852, "directo_var": 200, "directo_res": 852, "viaA_var": 2556, "viaA_res": 10739}]}/*FIN DATOS*/;</script>
+
+<!-- Cálculos puros (sin DOM): f, h, verificadores, fuerza bruta y lector de fórmulas, igual que en Python. -->
+<script id="algo">
+const key=(u,v)=>u<v?u+"-"+v:v+"-"+u;
+const sub=n=>String(n).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
+const lit=l=>(l>0?"":"¬")+"x"+sub(Math.abs(l));
+const fmtF=F=>F.map(c=>"("+c.map(lit).join(" ∨ ")+")").join(" ∧ ");
+// f: un triángulo por cláusula y una arista entre literales opuestos; k = m (DPV §8.3)
+function fx(F){
+ const lab=F.flat(),E=[];
+ F.forEach((c,j)=>{const a=3*j;E.push([a,a+1],[a,a+2],[a+1,a+2])});
+ for(let u=0;u<lab.length;u++)for(let v=u+1;v<lab.length;v++)if(lab[u]===-lab[v])E.push([u,v]);
+ return {N:lab.length,E,k:F.length,lab};
+}
+// h: x_i = V si S tiene x_i, F si tiene ¬x_i; las que S no toca quedan en F
+function hS(S,lab,n){const a=Array(n+1).fill(false);for(const v of S)a[Math.abs(lab[v])]=lab[v]>0;return a}
+const nOf=F=>Math.max(...F.flat().map(Math.abs));
+// verificador_A: |S| ≥ k y ninguna arista con los dos extremos en S
+function verA(N,E,k,S){const s=new Set(S),bad=E.filter(([u,v])=>s.has(u)&&s.has(v));return {size:s.size,okSize:s.size>=k,bad,ok:s.size>=k&&!bad.length&&[...s].every(v=>v>=0&&v<N)}}
+// verificador_B: cada cláusula tiene un literal verdadero
+const valor=(a,l)=>a[Math.abs(l)]===(l>0);
+function verB(F,a){const cl=F.map(c=>c.some(l=>valor(a,l)));return {cl,ok:cl.every(Boolean)}}
+// fuerza bruta de B: todas las 2^n asignaciones
+function todas(n){const r=[];for(let b=0;b<1<<n;b++){const a=[false];for(let i=n-1;i>=0;i--)a.push(!!(b>>i&1));r.push(a)}return r}
+// búsqueda exhaustiva de un independiente de tamaño k (solo para el laboratorio)
+function adjOf(N,E){const A=Array.from({length:N},()=>[]);for(const [u,v] of E){A[u].push(v);A[v].push(u)}return A}
+function findIS(N,E,k){
+ const A=adjOf(N,E),S=[],blk=Array(N).fill(0);
+ const rec=i=>{if(S.length>=k)return true;if(i===N||S.length+N-i<k)return false;
+  if(!blk[i]){S.push(i);A[i].forEach(w=>blk[w]++);if(rec(i+1))return true;A[i].forEach(w=>blk[w]--);S.pop()}
+  return rec(i+1)};
+ return rec(0)?[...S]:null;
+}
+// lector de fórmulas: una cláusula por línea («1 -2 3») o entre paréntesis («(x1 ∨ ¬x2 ∨ x3) ∧ …»)
+function parseF(t){
+ const grupos=t.includes("(")?[...t.matchAll(/\(([^()]*)\)/g)].map(m=>m[1]):t.split("\n");
+ const F=[];
+ for(const g of grupos){
+  const l=[...g.matchAll(/([¬~!-]?)\s*x?(\d+)/g)].map(m=>(m[1]?-1:1)*+m[2]);
+  if(!l.length)continue;
+  if(l.length!==3||new Set(l.map(Math.abs)).size!==3||l.includes(0))throw new Error(`la cláusula «${g.trim()}» no tiene exactamente tres literales de variables distintas`);
+  F.push(l);
+ }
+ if(!F.length)throw new Error("no se encontró ninguna cláusula");
+ return F;
+}
+function azar(n,m){const F=[];for(let j=0;j<m;j++){const vs=[];while(vs.length<3){const v=1+Math.floor(Math.random()*n);if(!vs.includes(v))vs.push(v)}F.push(vs.map(v=>Math.random()<.5?v:-v))}return F}
+// posiciones: triángulos en filas de a lo sumo 4; vértice 3j izquierda, 3j+1 derecha, 3j+2 arriba
+function layoutF(m){
+ const cols=Math.min(m,4),rows=Math.ceil(m/cols),cw=600/cols,top=m<=4?140:40,rh=(m<=4?300:390)/rows,s=Math.min(cw*.62,rh*.6),P=[];
+ for(let j=0;j<m;j++){const c=j%cols,r=Math.floor(j/cols),cx=cw*(c+.5),by=top+rh*(r+.5)+s*.4;P.push([cx-s/2,by],[cx+s/2,by],[cx,by-s*.85])}
+ return P;
+}
+</script>
+
+<script>
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+const svg=$("#svg"),side=$("#side"),stage=$("#stage"),idea=$("#idea");
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+let S=0,ST=0,gen=0;
+
+function E(tag,attrs={},parent){const el=document.createElementNS(NS,tag);for(const k in attrs)el.setAttribute(k,attrs[k]);if(parent)parent.appendChild(el);return el}
+function T(parent,x,y,s,size,cls=""){const t=E("text",{x,y,"font-size":size,class:cls},parent);t.textContent=s;return t}
+function H(html,cls,a,parent=side){const d=document.createElement("div");d.className=(cls||"")+(a?" in":"");d.innerHTML=html;parent.appendChild(d);side.scrollTop=side.scrollHeight;return d}
+function say(html,a,parent=side){side.querySelectorAll(".line.new").forEach(x=>x.classList.remove("new"));const p=document.createElement("p");p.className="line new"+(a?" in":"");p.innerHTML=html;parent.appendChild(p);side.scrollTop=side.scrollHeight;return p}
+const setS=l=>"{"+l.join(", ")+"}";
+const litS=(g,S)=>"{"+S.map(v=>lit(g.lab[v])).join(", ")+"}";
+const asig=(a,n)=>Array.from({length:n},(_,i)=>`${"x"+sub(i+1)} = ${a[i+1]?"V":"F"}`).join(", ");
+const frac=v=>Math.abs(v-1/3)<.01?"⅓":Math.abs(v-2/3)<.01?"⅔":Math.abs(v-.5)<.01?"½":Math.abs(v)<.01?"0":Math.abs(v-1)<.01?"1":v.toFixed(2);
+
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function tween(a,ms,f,done){if(!a){f(1);if(done)done();return}const g=gen,t0=performance.now();const fr=now=>{if(g!==gen)return;const t=Math.max(0,Math.min(1,(now-t0)/ms));f(ease(t));if(t<1)requestAnimationFrame(fr);else if(done)done()};requestAnimationFrame(fr)}
+function later(a,ms,fn){if(!a){fn();return}const g=gen;setTimeout(()=>{if(g===gen)fn()},ms)}
+function seq(a,items,gap,fn,done){items.forEach((x,i)=>later(a,i*gap,()=>fn(x,i)));if(done)later(a,items.length*gap,done)}
+function defs(){if(svg.querySelector("#ah"))return;const d=E("defs",{},svg),m=E("marker",{id:"ah",viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"},d);E("path",{d:"M0 0L10 5L0 10z",fill:"#1B1F3B"},m)}
+
+// Grafo dibujado: aristas rectas (triángulo) o curvas (opuestos)
+class G{
+ constructor(labels,edges,pos,{a=false,r=24,font=20,opp=null,idx=false,click=false}={}){
+  this.pos=pos;this.r=r;this.root=E("g",{},svg);if(a)this.root.classList.add("in");
+  this.eg=E("g",{},this.root);this.vg=E("g",{},this.root);this.Em=new Map();
+  for(const [u,v] of edges){const [x1,y1]=pos[u],[x2,y2]=pos[v];let el;
+   if(opp&&opp(u,v)){const same=Math.abs(y1-y2)<1,cx=(x1+x2)/2+(same?0:45),cy=same?Math.max(6,Math.min(y1,y2)-28-.22*Math.abs(x2-x1)):(y1+y2)/2;
+    el=E("path",{class:"e opp",d:`M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`},this.eg)}
+   else el=E("line",{class:"e tri",x1,y1,x2,y2},this.eg);
+   this.Em.set(key(u,v),el)}
+  this.V=labels.map((l,i)=>{const g=E("g",{class:"v"+(click?" clk":""),"data-i":i,transform:`translate(${pos[i]})`},this.vg);E("circle",{r},g);T(g,0,0,l,font,"lb");if(idx)T(g,0,r+11,i,11,"ix");return g});
+ }
+ e(u,v){return this.Em.get(key(u,v))}
+ allE(c,on=true){for(const l of this.Em.values())l.classList.toggle(c,on)}
+ vc(i,c,on=true){this.V[i].classList.toggle(c,on)}
+ allV(c,on=true){this.V.forEach(v=>v.classList.toggle(c,on))}
+ sel(S){this.allV("sel",false);S.forEach(v=>this.vc(v,"sel"))}
+ mark(i,txt,dy,size=16){let t=this.V[i].querySelector(".bd");if(!t)t=T(this.V[i],0,dy,"",size,"bd");t.textContent=txt;return t}
+}
+// el grafo f(x) de una fórmula
+function FG(F,o={}){
+ const X=fx(F),m=F.length,P=layoutF(m);
+ const g=new G(X.lab.map(lit),X.E,P,{r:m<=3?25:m<=8?17:12,font:m<=3?17:m<=8?12:9,opp:(u,v)=>Math.floor(u/3)!==Math.floor(v/3),idx:m<=8,...o});
+ Object.assign(g,X,{F,m,n:nOf(F)});
+ if(m<=8)F.forEach((_,j)=>T(g.root,P[3*j+2][0],P[3*j+2][1]-g.r-12,"C"+(j+1),14,"sv"));
+ g.tri=j=>[[3*j,3*j+1],[3*j,3*j+2],[3*j+1,3*j+2]];
+ g.isTri=([u,v])=>Math.floor(u/3)===Math.floor(v/3);
+ return g;
+}
+// el camino P5 del enunciado (vértices 1..5)
+const P5={lab:["1","2","3","4","5"],E:[[0,1],[1,2],[2,3],[3,4]],pos:[[100,320],[200,320],[300,320],[400,320],[500,320]]};
+const p5=a=>new G(P5.lab,P5.E,P5.pos,{a,r:28,font:22});
+
+function verifier(title,rows,a){
+ const d=H(`<ul class="chk"><h3>${title}</h3>${rows.map(r=>`<li><span class="mk"></span><span>${r}</span></li>`).join("")}</ul>`,"",a);
+ const li=[...d.querySelectorAll("li")];
+ return (i,ok,txt)=>{li[i].className=ok?"ok":"no";li[i].querySelector(".mk").textContent=ok?"✓":"✗";if(txt)li[i].lastChild.innerHTML=txt};
+}
+const verdict=(html,ok,a)=>H(html,"verdict "+(ok?"yes":"no"),a);
+function box(p,x,y,w,h,lines,cls=""){const g=E("g",{},p);E("rect",{x,y,width:w,height:h,rx:12,class:"bx "+cls},g);lines.forEach((s,i)=>T(g,x+w/2,y+h/2+(i-(lines.length-1)/2)*22,s,i?15:19,"sv"));return g}
+function arrow(p,d,label,lx,ly){const g=E("g",{},p);E("path",{d,class:"arr"},g);if(label)T(g,lx,ly,label,16,"al");return g}
+// tabla de verificación cláusula por cláusula
+function tablaB(F,a,anim){
+ const d=H(`<table class="t"><tr><th>cláusula</th><th>literales</th><th></th></tr>${F.map((c,j)=>`<tr><td>C${j+1}</td><td>${c.map(l=>`${lit(l)}=${valor(a,l)?"V":"F"}`).join("  ")}</td><td class="r${j}"></td></tr>`).join("")}</table>`,"",anim);
+ const R=verB(F,a);seq(anim,F,250,(_,j)=>{const td=d.querySelector(".r"+j);td.textContent=R.cl[j]?"✓":"✗";if(!R.cl[j])td.className="bad"});
+ return R;
+}
+
+// ---------------- escenas ----------------
+const SI=D.si,NO=D.no;
+const SC=[
+{name:"Portada",at:["X","FX","MILP","S","HS","OK","NO"],tok:"X",ref:"Proyecto Final · Par 1",idea:"Ida y vuelta: 3-SAT → Independent Set",
+ note:"Nuestro par es el 1. No resolvemos 3-SAT directamente: lo traducimos a Independent Set, lo resolvemos con un programa entero en milp y traemos la respuesta de vuelta con h. El verificador de 3-SAT comprueba lo que regresa.",
+ steps:[
+ (c,a)=>{defs();H(`<p class="tagline">Proyecto Final · Par 1 · Julián León y María Emilia Granda · CMP-4007 Algoritmos Avanzados</p>`,"",a);
+  c.p=E("g",{class:a?"in":""},svg);
+  box(c.p,15,40,160,74,["x","3-SAT (B)"],"bb");box(c.p,220,40,160,74,["f(x)","Independent Set (A)"],"ab");box(c.p,425,40,160,74,["programa entero","milp"],"mach");
+  arrow(c.p,"M175 77H216","f",197,60);arrow(c.p,"M380 77H421");
+  say("Una fórmula x de 3-SAT se traduce con <b>f</b> en un grafo f(x).",a);say("milp resuelve el programa entero de Independent Set.",a)},
+ (c,a)=>{const g=E("g",{class:a?"in":""},svg);
+  box(g,425,190,160,64,["S","solución de f(x)"],"ab");box(g,220,190,160,64,["h(S)","asignación de x"],"bb");box(g,15,190,160,64,["verificador_B","¿satisface x?"],"bb");box(g,15,330,160,64,["x es «sí»","h(S) lo certifica"],"okb");
+  arrow(g,"M505 114V186","status 0",548,150);arrow(g,"M425 222H384","h",404,205);arrow(g,"M220 222H179");arrow(g,"M95 254V326","✓",112,290);
+  say("Si milp encuentra S (status 0), <b>h</b> lo trae de vuelta y verificador_B lo comprueba.",a)},
+ (c,a)=>{const g=E("g",{class:a?"in":""},svg);box(g,425,330,160,64,["x es «no»"],"nob");arrow(g,"M585 77H597V362H589","status 2",548,300);
+  say("Si milp dice infactible (status 2), x es «no».",a)},
+ (c,a)=>H("Nosotros escribimos y demostramos <b>f</b>, el <b>programa entero</b>, <b>h</b> y los <b>dos verificadores</b>. El solver es lo único que no escribimos.","box sm",a)
+ ]},
+
+{name:"Los problemas",at:["X","FX"],tok:"X",ref:"Los dos problemas",idea:"B = 3-SAT y A = Independent Set",
+ note:"Los dos son problemas de decisión: la respuesta es sí o no. En 3-SAT cada cláusula tiene exactamente tres literales de variables distintas. En Independent Set buscamos k vértices sin aristas entre ellos.",
+ steps:[
+ (c,a)=>{const g=E("g",{class:a?"in":""},svg);SI.F.forEach((cl,j)=>T(g,300,50+j*42,`C${j+1} = (${cl.map(lit).join(" ∨ ")})`,24,"cl"));
+  H(`<b>B = 3-SAT.</b> Una fórmula con m cláusulas. Cada cláusula tiene exactamente 3 literales de variables distintas.<br>¿Hay una asignación que la satisfaga?`,"box sm b",a);
+  say(`Ejemplo: n = ${SI.n} variables y m = ${SI.F.length} cláusulas.`,a)},
+ (c,a)=>{c.g=p5(a);T(E("g",{},svg),300,250,"el camino P5 del enunciado",17,"al");
+  H(`<b>A = Independent Set.</b> Un grafo G y un entero k.<br>¿Hay S con |S| ≥ k y sin aristas entre vértices de S?`,"box sm a",a)},
+ (c,a)=>{seq(a,[0,2,4],250,v=>c.g.vc(v,"sel"));say("S = {1, 3, 5}: tres vértices y ninguna arista entre ellos. Con k = 3, la respuesta es <b>sí</b>.",a)},
+ (c,a)=>say("La respuesta es <b>sí</b> (con un certificado) o <b>no</b>. N = número de vértices, |E| = número de aristas.",a)
+ ]},
+
+{name:"En NP",at:["FX","OK"],tok:"OK",ref:"1.1 · 2.1",idea:"A y B están en NP: los certificados se revisan rápido",
+ note:"Un certificado de Independent Set es el conjunto S. Se revisa en O(|S| + |E|). Un certificado de 3-SAT es una asignación. Se revisa en O(n + m). Por eso los dos están en NP.",
+ steps:[
+ (c,a)=>{c.g=p5(a);c.S=[0,2,4];c.g.sel(c.S);c.k=3;say("Certificado de A: el conjunto S = {1, 3, 5}, con k = 3.",a);
+  c.chk=verifier("verificador_A",["Todos los vértices de S existen","|S| ≥ k","Ninguna arista con los dos extremos en S"],a)},
+ (c,a)=>{c.chk(0,true,"Todos los vértices de S existen (3 de 3)");c.chk(1,c.S.length>=c.k,`|S| = ${c.S.length} ≥ k = ${c.k}`)},
+ (c,a)=>{const s=new Set(c.S);seq(a,P5.E,300,([u,v])=>{c.g.e(u,v).classList.add("hot");later(a,250,()=>c.g.e(u,v).classList.remove("hot"))},()=>c.chk(2,P5.E.every(([u,v])=>!(s.has(u)&&s.has(v))),`Revisé las ${P5.E.length} aristas: ninguna tiene sus dos extremos en S`))},
+ (c,a)=>say("Costo: O(|S| + |E|). Entonces <b>A ∈ NP</b>.",a),
+ (c,a)=>{c.g.root.classList.add("dim");const aS=[false,false,true,true];say(`Certificado de B: una asignación, ${asig(aS,3)}.`,a);tablaB(SI.F,aS,a)},
+ (c,a)=>say("Costo: O(n + m). Entonces <b>B ∈ NP</b>.",a)
+ ]},
+
+{name:"Programa de A",at:["FX","MILP"],tok:"MILP",ref:"1.2",idea:"El programa entero de Independent Set",
+ note:"Una variable 0/1 por vértice. Por cada arista, a lo sumo uno de sus extremos. Y al menos k en total. No hay objetivo: solo factibilidad. Son N variables y |E| + 1 restricciones.",
+ steps:[
+ (c,a)=>{c.g=p5(a);c.g.V.forEach((_,i)=>c.g.mark(i,"x"+sub(i+1),-48,18));
+  say("Una variable por vértice: x<sub>v</sub> ∈ {0, 1}.<br>x<sub>v</sub> = 1 significa «v está en S».",a)},
+ (c,a)=>{c.lst=H(`<pre class="math"></pre>`,"",a).firstChild;
+  seq(a,P5.E,280,([u,v])=>{c.g.allE("hot",false);c.g.e(u,v).classList.add("hot");c.lst.textContent+=`x${sub(u+1)} + x${sub(v+1)} ≤ 1\n`},()=>c.g.allE("hot",false));
+  say("Por cada arista uv: x<sub>u</sub> + x<sub>v</sub> ≤ 1. Los dos extremos no pueden estar en S.",a)},
+ (c,a)=>{c.lst.textContent+="x₁ + x₂ + x₃ + x₄ + x₅ ≥ 3";say("Tamaño: Σ x<sub>v</sub> ≥ k = 3.",a)},
+ (c,a)=>H(`<div class="counter"><b>${P5.lab.length}</b><span>variables</span><b>${P5.E.length+1}</b><span>restricciones</span><span class="f">N variables y |E| + 1 restricciones: polinomial. Sin objetivo (c = 0): es factibilidad.</span></div>`,"",a),
+ (c,a)=>{const x=[1,0,1,0,1];x.forEach((b,i)=>c.g.mark(i,`x${sub(i+1)} = ${b}`,-48,18));seq(a,[0,2,4],200,v=>c.g.vc(v,"sel"));
+  say("Lectura del certificado:<br>S = {v : redondeo(x<sub>v</sub>) = 1} = {1, 3, 5}.",a)},
+ (c,a)=>H(`<b>El solver no se cree.</b><br>status 0 → se redondea y pasa por verificador_A.<br>status 2 → infactible: «no».<br>Cualquier otro (límite de tiempo, «Solve error») → <b>indeterminado</b>, no es un «no».`,"box sm",a)
+ ]},
+
+{name:"Teorema 1.3",at:["FX","MILP"],tok:"MILP",ref:"1.3",full:true,idea:"Certificados de A = soluciones enteras factibles",
+ note:"Las dos direcciones del teorema de la formulación. De un certificado sale una solución entera, y de una solución entera sale un certificado. La lectura es S = {v : x_v = 1}.",
+ steps:[
+ (c,a)=>H(`<span class="mk">⇒</span><div><b>De certificado a solución.</b> Sea S independiente con |S| ≥ k.<br>Pongo x<sub>v</sub> = 1 si v ∈ S, y 0 si no.<br>Cada arista tiene a lo sumo un extremo en S, así que: x<sub>u</sub> + x<sub>v</sub> ≤ 1.<br>Y además: Σ x<sub>v</sub> = |S| ≥ k.</div>`,"row",a),
+ (c,a)=>H(`<span class="mk">⇐</span><div><b>De solución a certificado.</b> Sea x entera y factible.<br>Tomo S = {v : x<sub>v</sub> = 1}.<br>Por cada arista, x<sub>u</sub> + x<sub>v</sub> ≤ 1: no están los dos en S.<br>Y además: |S| = Σ x<sub>v</sub> ≥ k.</div>`,"row",a),
+ (c,a)=>H("certificados de A ⇔ soluciones enteras factibles","eq",a),
+ (c,a)=>H(`<p class="src">Función de lectura: S = {v : x<sub>v</sub> = 1}. En el código, los flotantes de milp se redondean primero.</p>`,"",a)
+ ]},
+
+{name:"Traducción f",at:["X","FX"],tok:"FX",ref:"2.2",key:true,idea:"f: un triángulo por cláusula y aristas entre opuestos",
+ note:"f crea un vértice por cada aparición de literal, une los tres de cada cláusula en un triángulo, une cada x_i con cada ¬x_i y pone k = m. El grafo tiene 3m vértices y O(m²) aristas.",
+ steps:[
+ (c,a)=>{c.g=FG(SI.F,{a});c.g.allV("hide");c.g.allE("hide");say(`x = ${fmtF(SI.F)}`,a);
+  seq(a,[...c.g.lab.keys()],140,i=>c.g.vc(i,"hide",false));say(`Un vértice por cada literal de cada cláusula: 3m = <b>${c.g.N}</b> vértices.`,a)},
+ (c,a)=>{const t=c.g.E.filter(c.g.isTri);seq(a,t,120,([u,v])=>c.g.e(u,v).classList.remove("hide"));say(`Un triángulo por cláusula: <b>${t.length}</b> aristas.`,a)},
+ (c,a)=>{const o=c.g.E.filter(e=>!c.g.isTri(e));seq(a,o,220,([u,v])=>c.g.e(u,v).classList.remove("hide"));say(`Una arista entre cada x<sub>i</sub> y cada ¬x<sub>i</sub>: <b>${o.length}</b> aristas.`,a)},
+ (c,a)=>{const m=c.g.m;H(`<div class="counter"><b>k = ${c.g.k}</b><span>= m</span><span class="f">N = 3m = ${c.g.N} vértices · |E| = ${c.g.E.length} ≤ 3m + C(3m, 2) = O(m²) · se construye en O(m²)</span></div>`,"",a)},
+ (c,a)=>say("Idea: elegir un vértice de un triángulo es elegir <b>qué literal hace verdadera</b> esa cláusula.",a)
+ ]},
+
+{name:"Ida ⇒",at:["X","FX"],tok:"FX",ref:"2.3 · dirección ⇒",key:true,idea:"Ida: si x se satisface, f(x) tiene un independiente de tamaño m",
+ note:"Tomo una asignación que satisface x. En cada cláusula elijo un literal verdadero. Quedan m vértices en triángulos distintos y sin opuestos, porque los dos serían verdaderos.",
+ steps:[
+ (c,a)=>{c.g=FG(SI.F,{a});c.as=[false,false,true,true];say(`x se satisface, por ejemplo con ${asig(c.as,3)}.`,a)},
+ (c,a)=>{c.g.lab.forEach((l,i)=>valor(c.as,l)&&c.g.vc(i,"tru"));say("Marco los literales verdaderos.",a)},
+ (c,a)=>{c.S=SI.F.map((cl,j)=>3*j+cl.findIndex(l=>valor(c.as,l)));seq(a,c.S,300,v=>c.g.vc(v,"sel"));say(`En cada cláusula elijo uno verdadero: S = ${litS(c.g,c.S)}.`,a)},
+ (c,a)=>say("Están en triángulos distintos: ninguna arista de triángulo entre ellos.",a),
+ (c,a)=>say("No hay x<sub>i</sub> y ¬x<sub>i</sub> a la vez: los dos serían verdaderos, y eso es imposible.",a),
+ (c,a)=>{const R=verA(c.g.N,c.g.E,c.g.k,c.S);verdict(`S es independiente y |S| = m = ${c.S.length}. Entonces f(x) es «sí».`,R.ok,a)}
+ ]},
+
+{name:"Vuelta ⇐ y h",at:["MILP","S","HS","OK"],tok:"HS",ref:"2.3 · dirección ⇐ · 2.4",key:true,idea:"Vuelta: de cualquier S de milp sale una asignación",
+ note:"Este S lo devolvió milp de verdad. Cada triángulo admite a lo sumo uno de S y hay m triángulos, así que S tiene exactamente uno por cláusula. No puede tener x_i y ¬x_i. Entonces h da una asignación que satisface todas las cláusulas.",
+ steps:[
+ (c,a)=>{c.g=FG(SI.F,{a});seq(a,SI.S,250,v=>c.g.vc(v,"sel"));
+  say(`milp (scipy ${D.scipy}) devolvió <b>status ${SI.status}</b> y S = ${litS(c.g,SI.S)}.`,a)},
+ (c,a)=>{seq(a,[...SI.F.keys()],500,j=>{c.g.allE("hot",false);c.g.tri(j).forEach(([u,v])=>c.g.e(u,v).classList.add("hot"))},()=>c.g.allE("hot",false));
+  say(`Cada triángulo admite a lo sumo un vértice de S.<br>Hay m = ${SI.k} triángulos y |S| ≥ m.<br>Entonces: <b>exactamente uno por cláusula</b>.`,a)},
+ (c,a)=>{const s=new Set(SI.S);c.g.E.filter(e=>!c.g.isTri(e)&&(s.has(e[0])||s.has(e[1]))).forEach(([u,v])=>c.g.e(u,v).classList.add("hot"));
+  say("S nunca tiene x<sub>i</sub> y ¬x<sub>i</sub>: están unidos por una arista.",a)},
+ (c,a)=>{c.g.allE("hot",false);c.as=hS(SI.S,c.g.lab,SI.n);c.g.lab.forEach((l,i)=>valor(c.as,l)&&c.g.vc(i,"tru"));
+  say(`<b>h</b>: x<sub>i</sub> = V si S tiene x<sub>i</sub>, F si tiene ¬x<sub>i</sub>; las que S no toca, en F.<br>h(S): <b>${asig(c.as,SI.n)}</b>.`,a)},
+ (c,a)=>{c.R=tablaB(SI.F,c.as,a);say("verificador_B revisa cada cláusula.",a)},
+ (c,a)=>verdict(`h(S) satisface x: x es «sí». Costo de h: O(n + |S|).`,c.R.ok,a)
+ ]},
+
+{name:"Cualquier S",at:["MILP","S","HS","OK"],tok:"S",ref:"2.5",key:true,idea:"h funciona con cualquier solución que devuelva milp",
+ note:"El solver no tiene por qué devolver la solución bonita. Le pedimos otras soluciones agregando un corte por cada S ya vista. Las cinco pasan el verificador de 3-SAT.",
+ steps:[
+ (c,a)=>{c.g=FG(SI.F,{a});H(`Corte por cada S ya vista:<br>Σ<sub>v∈S</sub> x<sub>v</sub> ≤ |S| − 1`,"box sm",a);
+  say(`Le pedimos a milp <b>${SI.soluciones.length}</b> soluciones distintas de la misma f(x).`,a);
+  c.btn=H(`<div class="btns">${SI.soluciones.map((_,i)=>`<button data-s="${i}">S${i+1}</button>`).join("")}</div>`,"",a);
+  c.out=H("","",a);
+  c.show=i=>{const Si=SI.soluciones[i],as=hS(Si,c.g.lab,SI.n),R=verB(SI.F,as);c.g.sel(Si);c.g.allV("tru",false);c.g.lab.forEach((l,j)=>valor(as,l)&&c.g.vc(j,"tru"));
+   c.btn.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===i));
+   c.out.innerHTML=`<p class="line new">S${i+1} = ${litS(c.g,Si)} → h(S): ${asig(as,SI.n)} → verificador_B: <b class="${R.ok?"g":"r"}">${R.ok?"✓ aprobado":"✗"}</b></p>`};
+  c.btn.onclick=e=>{const b=e.target.closest("button");if(b)c.show(+b.dataset.s)}},
+ (c,a)=>seq(a,[...SI.soluciones.keys()],900,i=>c.show(i)),
+ (c,a)=>say("Las cinco pasan verificador_B. Dos S distintas pueden dar la misma asignación (S3 y S4). El argumento no depende de qué S devuelva milp.",a)
+ ]},
+
+{name:"Caso NO",at:["X","FX","MILP","NO"],tok:"NO",ref:"2.6 · 1.5",key:true,idea:"Caso «no»: milp dice infactible, pero la relajación no",
+ note:"Las ocho cláusulas posibles sobre tres variables: cada asignación viola exactamente una. milp devuelve status 2, así que x es «no». Pero la relajación lineal sí es factible: la programación lineal sola no decide 3-SAT.",
+ steps:[
+ (c,a)=>{c.g=FG(NO.F,{a});say(`x = las ${NO.F.length} cláusulas posibles sobre x₁, x₂, x₃.`,a)},
+ (c,a)=>{const rows=todas(NO.n).map(as=>{const R=verB(NO.F,as),j=R.cl.findIndex(v=>!v);return `<tr><td>${[1,2,3].map(i=>as[i]?"V":"F").join(" ")}</td><td class="${j<0?"":"bad"}">${j<0?"ninguna":"C"+(j+1)+" = "+fmtF([NO.F[j]])}</td></tr>`});
+  H(`<table class="t"><tr><th>x₁ x₂ x₃</th><th>cláusula que falla</th></tr>${rows.join("")}</table>`,"",a);
+  say("Fuerza bruta: cada asignación viola una cláusula. x es «no».",a)},
+ (c,a)=>{say(`f(x): ${NO.N} vértices, ${NO.E} aristas, k = ${NO.k}.<br>milp: <b>status ${NO.status}</b> (infeasible).`,a);verdict("status 2 → x es «no». Coincide con la fuerza bruta.",false,a)},
+ (c,a)=>{NO.relajacion_x.forEach((v,i)=>c.g.V[i].querySelector(".lb").textContent=frac(v));const s=NO.relajacion_x.reduce((p,q)=>p+q,0);
+  say(`Relajación lineal (x<sub>v</sub> ∈ [0, 1]): <b>status ${NO.relajacion_status}</b>, factible. Cada vértice muestra su x<sub>v</sub>. Σ x<sub>v</sub> = ${s.toFixed(1)} ≥ ${NO.k}.`,a)},
+ (c,a)=>{c.g.V.forEach(v=>v.querySelector(".lb").textContent="½");
+  say(`Con todo en ½: cada arista ½ + ½ = 1 ≤ 1, y Σ = ${c.g.N/2} ≥ ${c.g.k}.<br>Pasa en toda f(x): Σ = 3m/2 ≥ m.`,a)},
+ (c,a)=>verdict("La programación lineal sola dice «sí» a una fórmula «no». Por eso hace falta programación <b>entera</b>.",false,a)
+ ]},
+
+{name:"Evidencia",at:["X","FX","MILP","S","HS","OK","NO"],tok:"OK",ref:"1.4 · 2.5",full:true,idea:"Baterías: el solver coincide con la fuerza bruta",
+ note:"Todo esto corre con make pruebas. Es evidencia, no demostración: las demostraciones están escritas.",
+ steps:[
+ (c,a)=>{const b=D.baterias;H(`<div class="counter"><b>${b.A_si+b.A_no}</b><span>grafos (${b.A_si} «sí», ${b.A_no} «no»)</span><span class="f">milp y la fuerza bruta de Independent Set coinciden en todos. Todo S pasa verificador_A. La relajación fue factible en ${b.A_no_relajacion_factible} de los ${b.A_no} «no».</span></div>`,"",a)},
+ (c,a)=>{const b=D.baterias;H(`<div class="counter"><b>${b.B_si+b.B_no}</b><span>fórmulas (${b.B_si} «sí», ${b.B_no} «no»)</span><span class="f">El viaje completo h(resolver_A(f(x))) y la fuerza bruta de 3-SAT coinciden en todas. Toda h(S) pasa verificador_B.</span></div>`,"",a)},
+ (c,a)=>{const b=D.baterias;H(`<div class="counter"><b>${b.h_todas}</b><span>soluciones</span><b>${b.h_solver}</b><span>soluciones del solver</span><span class="f">h aplicada sobre <b>todas</b> las soluciones de 40 instancias f(x), y sobre 5 soluciones por instancia pedidas a milp con cortes. Todas pasan verificador_B.</span></div>`,"",a)},
+ (c,a)=>H("Evidencia, no demostración: las pruebas de corrección están escritas.","verdict wait",a)
+ ]},
+
+{name:"Experimento",at:["X","FX","MILP"],tok:"MILP",ref:"3.1 – 3.4",full:true,idea:"Parte 3: ¿vale la pena el desvío?",
+ note:"Comparamos el viaje por Independent Set con 3-SAT formulado directamente. Aquí solo se cuentan variables y restricciones. Los tiempos se miden después de escribir la hipótesis.",
+ steps:[
+ (c,a)=>{H(`<b>Directo (3.1):</b> y<sub>i</sub> ∈ {0, 1} por variable y, por cláusula, Σ (literales verdaderos) ≥ 1.<br>n variables y m restricciones.`,"box sm",a);
+  H(`<b>Por A:</b> 3m variables y |E| + 1 restricciones.`,"box sm",a)},
+ (c,a)=>H(`<table class="t"><tr><th>n</th><th>m</th><th>directo: var.</th><th>directo: restr.</th><th>por A: var.</th><th>por A: restr. (media)</th></tr>${D.tamanos.map(r=>`<tr><td>${r.n}</td><td>${r.m}</td><td>${r.directo_var}</td><td>${r.directo_res}</td><td>${r.viaA_var}</td><td>${r.viaA_res}</td></tr>`).join("")}</table><p class="src">Mismas instancias que el experimento: semilla 2026, m = round(4.26·n), 5 por tamaño.</p>`,"",a),
+ (c,a)=>say("Se mide por camino: tiempo, nodos de branch and bound y fracción resuelta en 60 s.",a),
+ (c,a)=>H("Pendiente: escribir la hipótesis (HIPOTESIS.md) <b>antes</b> de medir. Después: <b>make experimento</b>.","verdict wait",a)
+ ]},
+
+{name:"Conclusión",at:["X","FX","MILP","S","HS","OK","NO"],tok:"OK",ref:"Cierre",full:true,idea:"resolver_B(x) = h(resolver_A(f(x)))",
+ note:"Cerramos con las piezas demostradas. A y B están en NP, el programa es correcto en las dos direcciones, f es polinomial y correcta, y h funciona para cualquier solución.",
+ steps:[
+ (c,a)=>H(`<span class="mk">✓</span><div><b>A y B en NP</b>: verificadores en O(|S| + |E|) y O(n + m).</div>`,"row",a),
+ (c,a)=>H(`<span class="mk">✓</span><div><b>Programa entero de A</b>: N variables, |E| + 1 restricciones, correcto en las dos direcciones.</div>`,"row",a),
+ (c,a)=>H(`<span class="mk">✓</span><div><b>f</b>: 3m vértices, O(m²) aristas. x es «sí» ⇔ f(x) es «sí».</div>`,"row",a),
+ (c,a)=>H(`<span class="mk">✓</span><div><b>h</b>: funciona para <b>toda</b> solución S de f(x), en O(n + |S|).</div>`,"row",a),
+ (c,a)=>{H("resolver_B(x) = h(resolver_A(f(x)))","eq",a);H(`<p class="src">Reducción: Dasgupta, Papadimitriou y Vazirani, <i>Algorithms</i>, §8.3, págs. 263–265.</p>`,"",a)}
+ ]},
+
+{name:"Laboratorio",at:["X","FX","MILP","S","HS","OK","NO"],tok:"X",ref:"Pruébenlo",key:true,idea:"Laboratorio: arma tu propio S",
+ note:"Escriban una fórmula, toquen vértices para armar S y el verificador responde en vivo. La búsqueda de este botón es fuerza bruta en el navegador. En la demo en vivo se usa milp con la app.",
+ steps:[
+ (c,a)=>{
+  const ui=H(`<textarea rows="3" aria-label="Fórmula">${SI.F.map(cl=>cl.join(" ")).join("\n")}</textarea>
+   <div class="btns" style="margin-top:6px"><button data-x="d">Dibujar</button><button data-x="si">Ejemplo «sí»</button><button data-x="no">Ejemplo «no»</button><button data-x="r">Al azar</button></div>`,"",a);
+  c.info=H("","hint",a);c.chk=verifier("verificador_A",["",""],a);c.hl=H("","line new",a);c.ver=H("","verdict wait",a);
+  const q=H(`<div class="btns"><button id="lbus">Buscar S (fuerza bruta)</button><button id="lclr">Limpiar S</button></div><p class="hint" style="margin-top:4px">Toca vértices para meterlos o sacarlos de S. En la demo en vivo se usa milp (make app).</p>`,"",a);
+  const ta=ui.querySelector("textarea");
+  const render=()=>{
+   const g=c.g,Sl=[...c.S],R=verA(g.N,g.E,g.k,Sl);g.sel(Sl);g.allV("bad",false);g.allE("bad",false);
+   R.bad.forEach(([u,v])=>{g.e(u,v).classList.add("bad");g.vc(u,"bad");g.vc(v,"bad")});
+   c.chk(0,R.okSize,`|S| = ${R.size} ≥ k = ${g.k}`);c.chk(1,!R.bad.length,R.bad.length?`${R.bad.length} arista(s) dentro de S`:"Ninguna arista dentro de S");
+   g.allV("tru",false);
+   if(R.ok){const as=hS(Sl,g.lab,g.n),RB=verB(g.F,as);g.lab.forEach((l,j)=>valor(as,l)&&g.vc(j,"tru"));
+    c.hl.innerHTML=`h(S): ${asig(as,g.n)}`;c.ver.className="verdict "+(RB.ok?"yes":"no");c.ver.innerHTML=RB.ok?"verificador_B: h(S) satisface x ✓":"verificador_B: falla ✗"}
+   else{c.hl.innerHTML="h se aplica cuando S es solución de f(x).";c.ver.className="verdict wait";c.ver.textContent="Todavía no es solución de f(x)."}
+  };
+  const build=()=>{let F;try{F=parseF(ta.value)}catch(e){c.info.textContent="Fórmula inválida: "+e.message;return}
+   if(F.length>8){c.info.textContent=`Tiene ${F.length} cláusulas; para dibujar, máximo 8.`;return}
+   svg.innerHTML="";c.g=FG(F,{click:true});c.S=new Set();
+   c.info.textContent=`n = ${c.g.n}, m = ${F.length} → f(x): ${c.g.N} vértices, ${c.g.E.length} aristas, k = ${c.g.k}.`;render()};
+  ui.onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=b.dataset.x;
+   if(x==="si")ta.value=SI.F.map(cl=>cl.join(" ")).join("\n");else if(x==="no")ta.value=NO.F.map(cl=>cl.join(" ")).join("\n");
+   else if(x==="r"){const n=3+Math.floor(Math.random()*3);ta.value=azar(n,3+Math.floor(Math.random()*4)).map(cl=>cl.join(" ")).join("\n")}
+   build()};
+  q.querySelector("#lbus").onclick=()=>{if(!c.g)return;const r=findIS(c.g.N,c.g.E,c.g.k);if(r){c.S=new Set(r);render()}else{c.S=new Set();render();c.ver.className="verdict no";c.ver.textContent="No existe S con |S| ≥ k: f(x) es «no», así que x es «no»."}};
+  q.querySelector("#lclr").onclick=()=>{c.S=new Set();render()};
+  svg.onclick=e=>{const v=e.target.closest(".v.clk");if(!v||!c.g)return;const i=+v.dataset.i;c.S.has(i)?c.S.delete(i):c.S.add(i);render()};
+  build()}
+ ]}
+];
+
+// ---------------- mapa de ruta ----------------
+const RP={X:[70,44],FX:[380,44],MILP:[690,44],S:[690,94],HS:[380,94],OK:[70,94],NO:[930,69]};
+const RL={X:"x · 3-SAT",FX:"f(x) · Independent Set",MILP:"programa entero (milp)",S:"S",HS:"h(S)",OK:"verificador_B ✓",NO:"x es «no»"};
+const RS=[["X","FX","ida","f","M70 44H380",225,30],["FX","MILP","ida","resolver_A","M380 44H690",535,30],["MILP","S","vta","status 0","M690 44C775 44 775 94 690 94",790,69],
+ ["S","HS","vta","h","M690 94H380",535,80],["HS","OK","vta","verifica","M380 94H70",225,80],["MILP","NO","nob","status 2","M690 44C830 44 830 69 930 69",860,40]];
+const rt=$("#rt");rt.setAttribute("viewBox","0 0 1000 130");
+const RE={};
+for(const [p,q,cls,lab,d,lx,ly] of RS){RE[p+q]=[E("path",{d,class:"trk "+cls},rt),T(rt,lx,ly,lab,14,"eg")]}
+const RN={};
+for(const k in RP){const g=E("g",{class:"st"},rt),[x,y]=RP[k];E("circle",{cx:x,cy:y,r:11},g);T(g,x,k==="NO"?y+24:y<60?y-26:y+26,RL[k],15);RN[k]=g}
+const tok=E("circle",{id:"tok",r:7,cx:0,cy:0},rt);
+function route(sc){const on=new Set(sc.at);
+ for(const k in RN)RN[k].classList.toggle("on",on.has(k));
+ for(const [p,q] of RS){const lit=on.has(p)&&on.has(q);RE[p+q][0].classList.toggle("lit",lit);RE[p+q][1].classList.toggle("lit",lit)}
+ const [x,y]=RP[sc.tok];tok.style.transform=`translate(${x}px,${y}px)`}
+
+// ---------------- navegación ----------------
+const prog=$("#prog"),notes=$("#notes");
+SC.forEach((sc,i)=>{const b=document.createElement("button");b.className="chip";b.innerHTML=`<span class="fill"></span><span style="position:relative">${sc.name}</span>`;b.onclick=()=>go(i,0,true);prog.appendChild(b)});
+function go(s,step,a){
+ gen++;S=s;ST=step;const sc=SC[s];a=a&&!RM.matches;
+ idea.textContent=sc.idea;$("#eyebrow").textContent=sc.ref;route(sc);svg.innerHTML="";svg.onclick=null;side.innerHTML="";
+ stage.className=sc.full?"full":"";$("#key").hidden=!sc.key;
+ const c={};
+ for(let i=0;i<step;i++)sc.steps[i](c,false);
+ if(a)document.body.getBoundingClientRect();
+ sc.steps[step](c,a);
+ [...prog.children].forEach((b,i)=>{b.className="chip"+(i===s?" cur":i<s?" done":"");b.firstChild.style.width=i<s?"100%":i===s?(100*(step+1)/sc.steps.length)+"%":"0"});
+ prog.children[s].scrollIntoView({block:"nearest",inline:"nearest"});
+ $("#count").textContent=`Escena ${s+1} de ${SC.length} · paso ${step+1} de ${sc.steps.length}`;
+ $("#prev").disabled=s===0&&step===0;
+ $("#next").disabled=s===SC.length-1&&step===sc.steps.length-1;
+ notes.innerHTML=`<b>${sc.name}.</b> ${sc.note}`;
+ history.replaceState(null,"","#"+s+"."+step);
+}
+function next(){const n=SC[S].steps.length;if(ST<n-1)go(S,ST+1,true);else if(S<SC.length-1)go(S+1,0,true)}
+function prev(){if(ST>0)go(S,ST-1,false);else if(S>0)go(S-1,SC[S-1].steps.length-1,false)}
+$("#next").onclick=next;$("#prev").onclick=prev;$("#reset").onclick=()=>go(S,0,true);
+const toggleNotes=()=>notes.hidden=!notes.hidden;
+$("#notesBtn").onclick=toggleNotes;
+addEventListener("keydown",e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest("textarea"))return;
+ if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();next()}
+ else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev()}
+ else if(e.key==="n"||e.key==="N")toggleNotes();
+});
+const hm=/^#(\d+)\.(\d+)$/.exec(location.hash),hs=hm?Math.min(+hm[1],SC.length-1):0;
+go(hs,hm?Math.min(+hm[2],SC[hs].steps.length-1):0,false);
+</script>
+</body>
+</html>

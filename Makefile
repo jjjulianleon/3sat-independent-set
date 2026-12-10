@@ -15,7 +15,10 @@ trazas: .venv
 experimento: .venv
 	$(PY) experimento.py
 
+demo: .venv
+	$(PY) demo_datos.py && open demo.html
+
 app: .venv
 	.venv/bin/streamlit run app.py
 
-.PHONY: todo pruebas trazas experimento app
+.PHONY: todo pruebas trazas experimento demo app

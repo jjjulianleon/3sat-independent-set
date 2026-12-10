@@ -12,6 +12,8 @@ respuesta de vuelta. Reducción: Dasgupta, Papadimitriou y Vazirani, *Algorithms
 | `pruebas.py` | Baterías (1.4) y (2.5), y `h` sobre todas las soluciones de `f(x)` |
 | `traza.py` | Trazas «sí» y «no» paso a paso; figura en `figuras/` |
 | `app.py` | App interactiva: instancia → f(x) → milp → h(S) → verificador, otras soluciones y relajación |
+| `demo.html` | Presentación interactiva paso a paso (abrir en el navegador; flechas ← → y N para notas) |
+| `demo_datos.py` | Corre milp y escribe en `demo.html` los resultados que muestra |
 | `hito/` | Hito de control del 1 de diciembre |
 
 | `experimento.py` | Parte 3: viaje por A frente a 3-SAT directo (`tres_sat.resolver_B_directo`) |
