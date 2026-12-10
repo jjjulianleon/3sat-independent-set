@@ -15,7 +15,6 @@ respuesta de vuelta. Reducción: Dasgupta, Papadimitriou y Vazirani, *Algorithms
 | `demo.html` | Presentación interactiva paso a paso (abrir en el navegador; flechas ← → y N para notas) |
 | `demo_datos.py` | Corre milp y escribe en `demo.html` los resultados que muestra |
 | `hito/` | Hito de control del 1 de diciembre |
-
 | `experimento.py` | Parte 3: viaje por A frente a 3-SAT directo (`tres_sat.resolver_B_directo`) |
 | `HIPOTESIS.md` | Hipótesis (3.2), escrita y con commit antes de correr el experimento |
 
