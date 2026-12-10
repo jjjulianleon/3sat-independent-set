@@ -39,7 +39,7 @@ textarea{font:19px/1.35 var(--mono);width:100%;padding:10px 12px;border:2px soli
 .chip .fill{position:absolute;left:10px;right:10px;bottom:3px;height:3px;border-radius:3px;background:var(--rule);transform-origin:left;transform:scaleX(0);transition:transform .3s}
 .chip.done .fill{transform:scaleX(1);background:var(--ink)}
 .chip.cur{color:var(--ink);background:var(--card);box-shadow:0 0 0 2px var(--ink) inset}
-.chip.cur .fill{background:var(--A)}
+.chip.cur .fill{background:var(--A);bottom:5px}
 
 #head{flex:none;padding:8px 24px 6px}
 #eyebrow{margin:0;font:500 15px var(--mono);color:var(--A);letter-spacing:.04em;text-transform:uppercase}
@@ -662,7 +662,7 @@ function go(s,step,a){
  document.body.getBoundingClientRect();
  document.body.classList.remove("replay");
  if(a)sc.steps[step](c,true);
- [...prog.children].forEach((b,i)=>{b.className="chip"+(i===s?" cur":i<s?" done":"");b.firstChild.style.width=i<s?"100%":i===s?(100*(step+1)/sc.steps.length)+"%":"0"});
+ [...prog.children].forEach((b,i)=>{b.className="chip"+(i===s?" cur":i<s?" done":"");b.firstChild.style.transform=`scaleX(${i<s?1:i===s?(step+1)/sc.steps.length:0})`});
  prog.children[s].scrollIntoView({block:"nearest",inline:"nearest"});
  $("#count").textContent=`Escena ${s+1} de ${SC.length} · paso ${step+1} de ${sc.steps.length}`;
  $("#prev").disabled=s===0&&step===0;
