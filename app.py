@@ -6,6 +6,7 @@ import time
 import matplotlib.pyplot as plt
 import streamlit as st
 
+from genetico import maximo_A, resolver_B_ag
 from independent_set import programa_A, relajacion_A, resolver_A, verificador_A
 from reduccion import f, h
 from tres_sat import fuerza_bruta_B, generar_3sat, leer_formula, verificador_B
@@ -78,8 +79,9 @@ c4.metric("Tiempo / nodos B&B", f"{r['seg']:.3f} s", f"{r['nodos'] if r['nodos']
           delta_color="off")
 c5.metric("verificador_B(h(S))", "aprobado" if r["ok_B"] else ("—" if r["estado"] != "si" else "FALLA"))
 
-t1, t2, t3, t4, t5, t6 = st.tabs(["① Instancia x", "② Traducción f(x)", "③ Programa entero de A",
-                                  "④ Regreso h(S)", "⑤ Otras soluciones", "⑥ Relajación lineal"])
+t1, t2, t3, t4, t5, t6, t7 = st.tabs(["① Instancia x", "② Traducción f(x)", "③ Programa entero de A",
+                                      "④ Regreso h(S)", "⑤ Otras soluciones", "⑥ Relajación lineal",
+                                      "⑦ Extra: algoritmo genético"])
 
 with t1:
     st.markdown(f"**x =** {formula(F)}")
@@ -121,7 +123,11 @@ with t3:
 
 with t4:
     if r["estado"] != "si":
-        st.warning("No hay S que traer de vuelta: f(x) es «no» (o indeterminado), así que x es «no».")
+        if r["estado"] == "no":
+            st.warning("No hay S que traer de vuelta: milp dio estado 2, f(x) es «no», así que x es «no».")
+        else:
+            st.warning("No hay S que traer de vuelta: milp no terminó (estado distinto de 0 y 2). "
+                       "Eso NO es un «no»: x queda indeterminada.")
     else:
         st.markdown("**h:** xᵢ = V si S tiene un vértice con literal xᵢ; F si tiene uno con ¬xᵢ; "
                     "las variables que S no toca quedan en F.")
@@ -175,3 +181,34 @@ with t6:
         ax.set_ylabel("x_v")
         ax.set_ylim(0, 1.05)
         st.pyplot(fig)
+
+with t7:
+    st.markdown("Un AG busca un independiente grande en f(x) **sin** milp: cada individuo es un vector x ∈ {0,1}ᴺ, "
+                "se repara a un independiente maximal y su aptitud es |S|. Lo que devuelve pasa por h y verificador_B, "
+                "y se compara con α(f(x)), el máximo exacto que da milp. El AG nunca puede decir «no».")
+    a1, a2, a3 = st.columns(3)
+    sem_ag = a1.number_input("Semilla del AG", 0, 10**6, 2026)
+    pob_ag = a2.slider("Población", 10, 200, 50)
+    gen_ag = a3.slider("Generaciones (máx.)", 10, 1000, 300)
+    if st.button("Correr el AG"):
+        t = time.perf_counter()
+        estado_ag, S_ag, a_ag, hist, sat = resolver_B_ag(F, n, poblacion=pob_ag, generaciones=gen_ag, semilla=int(sem_ag))
+        seg = time.perf_counter() - t
+        alfa = maximo_A(r["nv"], r["aristas"], limite=LIMITE)
+        if len(hist) > 1:
+            st.line_chart({"mejor |S|": hist, "m": [m] * len(hist)}, x_label="generación", y_label="|S|")
+        else:
+            st.caption("La población inicial ya traía |S| = m: no hizo falta evolucionar.")
+        b1, b2, b3, b4 = st.columns(4)
+        b1.metric("|S| del AG", len(S_ag), help=f"{len(hist) - 1} generaciones, {seg:.2f} s")
+        b2.metric("α(f(x)) exacto (milp)", "—" if alfa is None else alfa)
+        b3.metric("cláusulas satisfechas por h(S)", f"{sat} / {m}")
+        b4.metric("verificador_B(h(S))", "aprobado" if estado_ag == "si" else "no satisface")
+        st.write("verificador_A(S): ✅ (el AG lo comprueba antes de devolver S)")
+        if alfa is not None and len(S_ag) == alfa:
+            st.success(f"|S| = α = {alfa}: la S del AG es un máximo." +
+                       (" Y como α = m, h(S) satisface x: «sí»." if estado_ag == "si" else ""))
+        elif alfa is None:
+            st.warning("milp no terminó dentro del límite: no se sabe si el AG llegó al máximo.")
+        else:
+            st.warning(f"El AG quedó en {len(S_ag)} < α = {alfa}: resultado **indeterminado**. Prueben otra semilla o más generaciones.")

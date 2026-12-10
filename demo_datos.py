@@ -12,6 +12,10 @@ import statistics
 
 import scipy
 
+import csv
+from pathlib import Path
+
+from genetico import maximo_A, resolver_B_ag
 from independent_set import relajacion_A, resolver_A
 from pruebas import bateria_A, bateria_B, h_sobre_todas, varias_soluciones
 from reduccion import f, h
@@ -50,6 +54,29 @@ def tamanos(semilla=2026, ratio=4.26, sizes=(20, 40, 60, 80, 100, 150, 200), por
     return filas
 
 
+def ag():
+    """Dos corridas del AG con su historia (mismas instancias que genetico.bateria) y el resumen de ag.csv."""
+    rng = random.Random(2026)
+    Fs = {(n, i): generar_3sat(n, round(4.26 * n), rng) for n in (5, 10, 20, 30, 40) for i in range(5)}
+    corridas = []
+    for n, i in ((20, 3), (30, 3)):
+        F = Fs[(n, i)]
+        nv, aristas, k, _ = f(F)
+        estado, S, _, historia, sat = resolver_B_ag(F, n, semilla=2026 + i)
+        corridas.append(dict(n=n, m=k, N=nv, E=len(aristas), estado=estado, S=len(S), sat=sat,
+                             alfa=maximo_A(nv, aristas), historia=historia))
+    resumen = None
+    if Path("resultados/ag.csv").exists():  # lo escribe make ag
+        with open("resultados/ag.csv") as fh:
+            filas = list(csv.DictReader(fh))
+        resumen = [dict(n=int(n), total=len(g), optimo=sum(r["optimo"] == "True" for r in g),
+                        si=sum(r["estado"] == "si" for r in g),
+                        seg_ag=round(statistics.mean(float(r["seg_ag"]) for r in g), 2),
+                        seg_milp=round(statistics.mean(float(r["seg_milp"]) for r in g), 2))
+                   for n in dict.fromkeys(r["n"] for r in filas) for g in [[r for r in filas if r["n"] == n]]]
+    return dict(corridas=corridas, resumen=resumen)
+
+
 if __name__ == "__main__":
     si_A, no_A, no_rel = bateria_A()
     si_B, no_B = bateria_B()
@@ -60,6 +87,7 @@ if __name__ == "__main__":
         baterias=dict(A_si=si_A, A_no=no_A, A_no_relajacion_factible=no_rel, B_si=si_B, B_no=no_B,
                       h_todas=h_sobre_todas(), h_solver=varias_soluciones()),
         tamanos=tamanos(),
+        ag=ag(),
     )
     bloque = "/*DATOS*/" + json.dumps(datos, ensure_ascii=False) + "/*FIN DATOS*/"
     html = open("demo.html", encoding="utf-8").read()

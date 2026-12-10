@@ -1,0 +1,406 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs,enumitem}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage[breakable]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=1pt,topsep=2pt}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\newcommand{\Nx}{\neg x}
+\sloppy
+\newcommand{\code}[1]{\texttt{#1}}
+
+% Lo que deben escribir Julián y María Emilia con sus palabras.
+% Dentro va SOLO qué hay que demostrar o responder, nunca la prueba.
+\newtcolorbox{cajapendiente}{breakable,colback=orange!8,colframe=orange!75!black,
+  fonttitle=\bfseries\small,title={PENDIENTE (lo escriben los integrantes)},
+  left=4pt,right=4pt,top=2pt,bottom=2pt}
+\newcommand{\pendiente}[1]{\begin{cajapendiente}\small #1\end{cajapendiente}}
+
+\newtheorem*{teorema}{Teorema}
+
+\begin{document}
+
+% ---------------------------------------------------------------- Portada
+\begin{center}
+{\Large\textbf{Ida y vuelta: 3-SAT $\to$ Independent Set}}\\[4pt]
+Proyecto Final --- CMP-4007 Algoritmos Avanzados, USFQ\\
+Prof.\ Daniel Riofrío\\[4pt]
+Julián León y María Emilia Granda\\
+Entrega: 17 de diciembre de 2026
+\end{center}
+
+\textbf{Par 1.} B = 3-SAT y A = Independent Set.
+Reducción de Dasgupta, Papadimitriou y Vazirani (DPV), \emph{Algorithms}, §8.3, págs.~263--265.
+Solver de A: \code{scipy.optimize.milp} (HiGHS), scipy 1.18.1, Python 3.12.
+
+\textbf{Notación.} $\lg n = \log_2 n$.
+En B, $n$ es el número de variables y $m$ el número de cláusulas.
+En A, $N = |V|$ es el número de vértices y $|E|$ el de aristas.
+Para $f(x)$ se cumple $N = 3m$.
+
+% ================================================================= PARTE 1
+\section{El problema A y su programa entero}
+
+\subsection*{(1.1) A como problema de decisión y A $\in$ NP}
+\textbf{Independent Set.}
+Entrada: un grafo $G=(V,E)$ y un entero $k$.
+Pregunta: ¿existe $S\subseteq V$ con $|S|\ge k$ y sin aristas entre vértices de $S$?
+
+Tamaño de la instancia: $N$ vértices y $|E|$ aristas.
+En el código los vértices son $0,\dots,N-1$.
+
+DPV presenta este problema en §8.1, pág.~255, con meta $g$ en lugar de $k$.
+DPV define NP como la clase de los problemas de búsqueda (§8.2, pág.~258).
+Un problema de búsqueda se especifica por un algoritmo $C(I,S)$ que corre en tiempo polinomial en $|I|$ (§8.1, pág.~249).
+
+\textbf{Datos.}
+Certificado: un conjunto $S\subseteq V$.
+Verificador: \code{verificador\_A(n, aristas, k, S)} en \code{independent\_set.py}.
+Usa solo aritmética entera y no llama al solver.
+Costo declarado en el código: $O(|S|+|E|)$.
+
+\pendiente{Demostrar que A $\in$ NP. La respuesta debe tener:
+(i) qué es el certificado y por qué su largo es polinomial en el tamaño de $(G,k)$;
+(ii) qué comprueba el verificador, paso a paso;
+(iii) por qué acepta exactamente los certificados válidos;
+(iv) su costo, con justificación, en función de $N$, $|E|$ y $|S|$.}
+
+\subsection*{(1.2) Formulación como programa entero}
+\textbf{Variables.} Una $x_v\in\{0,1\}$ por vértice. $x_v=1$ significa «$v\in S$».
+
+\textbf{Restricciones.}
+\[
+x_u + x_v \le 1 \qquad \text{para cada arista } uv\in E,
+\]
+\[
+\sum_{v\in V} x_v \ge k .
+\]
+\textbf{Objetivo.} Ninguno: es un problema de factibilidad (\code{c = 0}).
+
+\textbf{Tamaño.}
+Hay exactamente $N$ variables y exactamente $|E|+1$ restricciones.
+Como $|E|\le\binom{N}{2}$, el número de restricciones es $O(N^2)$.
+Es polinomial en el tamaño de $(G,k)$.
+
+\textbf{Construcción.}
+\code{programa\_A} arma una matriz densa de $(|E|+1)\times N$.
+Llenarla cuesta $\Theta(N\cdot(|E|+1))$.
+
+\subsection*{(1.3) Teorema de la formulación}
+\textbf{Función de lectura.}
+\[
+S = \{\, v\in V : \operatorname{round}(x_v)=1 \,\}.
+\]
+
+\begin{teorema}
+Sea $(G,k)$ una instancia de Independent Set.
+\begin{enumerate}[label=(\alph*)]
+\item Si $S$ es un certificado de $(G,k)$, entonces el vector $x$ con $x_v=1$ si $v\in S$ y $x_v=0$ si no, es una solución entera factible del programa de (1.2).
+\item Si $x$ es una solución entera factible del programa de (1.2), entonces $S=\{v : x_v=1\}$ es un certificado de $(G,k)$.
+\end{enumerate}
+\end{teorema}
+
+\pendiente{Probar la dirección (a): certificado $\Rightarrow$ solución entera factible.
+Hay que comprobar cada familia de restricciones del programa.}
+\pendiente{Probar la dirección (b): solución entera factible $\Rightarrow$ certificado.
+Hay que comprobar las dos condiciones de la definición de A.
+Decir también por qué la lectura con $\operatorname{round}$ es la misma $S$ cuando \code{milp} devuelve flotantes.}
+
+\subsection*{(1.4) Implementación y batería}
+Funciones en \code{independent\_set.py}:
+\begin{itemize}
+\item \code{resolver\_A}: corre \code{milp}, redondea, lee $S$ y lo pasa por \code{verificador\_A}.
+Solo el estado 0 (verificado) es «sí». Solo el estado 2 es «no». Cualquier otro es «indeterminado».
+\item \code{verificador\_A}: comprueba $|S|\ge k$, que los vértices estén en rango y que ninguna arista tenga sus dos extremos en $S$.
+\item \code{fuerza\_bruta\_A}: prueba todos los subconjuntos de tamaño exactamente $k$. Es solo un oráculo.
+\end{itemize}
+
+Batería \code{bateria\_A} de \code{pruebas.py}: 40 grafos al azar, semilla 2026, $N\in[4,10]$.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}\toprule
+Instancias & 40\\
+Respuestas «sí» & 12\\
+Respuestas «no» & 28\\
+Solver y fuerza bruta coinciden & 40 de 40\\
+Certificados que pasan \code{verificador\_A} & 12 de 12\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Tabla 1. Salida de \code{make pruebas}.}
+\end{center}
+
+\subsection*{(1.5) Relajación lineal}
+La relajación cambia $x_v\in\{0,1\}$ por $0\le x_v\le 1$.
+Función: \code{relajacion\_A}.
+
+\textbf{En la batería de (1.4).}
+La relajación es factible en 3 de los 28 «no» (salida de \code{make pruebas}).
+
+\textbf{Caso concreto.}
+$x$ = las 8 cláusulas posibles sobre $x_1,x_2,x_3$.
+$f(x)$ tiene $N=24$, $|E|=72$ y $k=8$.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+ & Programa entero & Relajación lineal\\\midrule
+Estado de \code{milp} & 2 («The problem is infeasible») & 0 («Optimization terminated successfully»)\\
+Respuesta & «no» & factible\\
+Valores de $x_v$ & --- & todos en $\{0,\tfrac13,\tfrac23\}$\\
+$\sum_v x_v$ & --- & $8 = k$\\
+$\max_{uv\in E}(x_u+x_v)$ & --- & $1$\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Tabla 2. Salida de \code{traza.py} y de \code{relajacion\_A} sobre esa instancia.}
+\end{center}
+
+\pendiente{Explicar con sus palabras qué dice este caso sobre usar \emph{solo} programación lineal para A.
+Relacionarlo con la Tabla 2 y con el párrafo «Por qué programación ENTERA» del enunciado.}
+
+% ================================================================= PARTE 2
+\section{B, la traducción y el regreso}
+
+\subsection*{(2.1) B como problema de decisión y B $\in$ NP}
+\textbf{3-SAT.}
+Entrada: una fórmula en forma normal conjuntiva en la que cada cláusula tiene exactamente tres literales de variables distintas.
+Pregunta: ¿existe una asignación que la satisfaga?
+
+Tamaño: $n$ variables y $m$ cláusulas, es decir, $3m$ literales.
+DPV define SAT en §8.1, pág.~249, y 3SAT en §8.1, pág.~250.
+
+\textbf{Datos.}
+Certificado: una asignación $a$ de valores a $x_1,\dots,x_n$.
+Verificador: \code{verificador\_B(F, n, a)} en \code{tres\_sat.py}, sin solver.
+Costo declarado en el código: $O(n+m)$.
+
+\pendiente{Demostrar que B $\in$ NP: certificado, qué comprueba el verificador, por qué es correcto y su costo justificado en función de $n$ y $m$.}
+
+\subsection*{(2.2) La traducción $f$}
+Construcción de DPV §8.3, pág.~264, implementada en \code{reduccion.f}:
+\begin{enumerate}[label=\arabic*.]
+\item Un vértice por aparición de literal. El vértice $3j+p$ es el literal $p$ de la cláusula $j$.
+\item Un triángulo por cláusula: aristas entre sus tres vértices.
+\item Una arista entre cada par de vértices con literales opuestos ($x_i$ y $\Nx_i$).
+\item $k=m$.
+\end{enumerate}
+
+\textbf{Tamaño de $f(x)$.}
+\[
+N = 3m, \qquad |E| \le 3m + \binom{3m}{2} = O(m^2), \qquad k = m .
+\]
+\textbf{Costo.}
+El código compara cada par de vértices una vez.
+Son $\binom{3m}{2}$ comparaciones, así que construir $f(x)$ cuesta $\Theta(m^2)$.
+El programa de A para $f(x)$ tiene $3m$ variables y $|E|+1 = O(m^2)$ restricciones.
+
+\subsection*{(2.3) Corrección: $x$ es «sí» si y solo si $f(x)$ es «sí»}
+\pendiente{Dirección $\Rightarrow$: si $x$ es satisfacible, entonces $f(x)$ tiene un independiente de tamaño $\ge m$.
+Escribir la construcción del conjunto y probar que es independiente y que tiene tamaño $m$.}
+\pendiente{Dirección $\Leftarrow$: si $f(x)$ tiene un independiente de tamaño $\ge m$, entonces $x$ es satisfacible.
+Probarla por separado de la anterior.}
+
+\subsection*{(2.4) El regreso $h$}
+\textbf{Algoritmo} (\code{reduccion.h}).
+Entrada: un independiente $S$ de $f(x)$ con $|S|\ge m$.
+\begin{enumerate}[label=\arabic*.]
+\item Poner $x_i=$ F para todo $i$.
+\item Para cada $v\in S$ con literal $x_i$, poner $x_i=$ V.
+Para cada $v\in S$ con literal $\Nx_i$, poner $x_i=$ F.
+\end{enumerate}
+Las variables que $S$ no toca quedan en F.
+
+\textbf{Costo.} El paso 1 cuesta $\Theta(n)$ y el paso 2, $\Theta(|S|)$.
+En total, $\Theta(n+|S|)$.
+
+\begin{teorema}
+Para \emph{toda} solución $S$ de $f(x)$ (todo independiente de $f(x)$ con $|S|\ge m$), $h(S)$ es una asignación que satisface $x$.
+\end{teorema}
+
+\pendiente{Probar el teorema para una $S$ arbitraria, no para la que construye la prueba de $\Rightarrow$ en (2.3).
+La prueba debe mostrar que $h$ está bien definida (no asigna V y F a la misma variable) y que $h(S)$ satisface cada cláusula.}
+
+\subsection*{(2.5) El viaje completo}
+$\code{resolver\_B}(x) = h(\code{resolver\_A}(f(x)))$, en \code{reduccion.py}.
+Si \code{resolver\_A} dice «sí», $h(S)$ pasa por \code{verificador\_B}.
+
+Baterías de \code{pruebas.py} (semillas 2026, 2027 y 2028):
+\begin{center}\small
+\begin{tabular}{@{}p{8.4cm}r@{}}\toprule
+Prueba & Resultado\\\midrule
+\code{bateria\_B}: 40 fórmulas, $n\in[3,5]$; viaje completo y 3-SAT directo contra \code{fuerza\_bruta\_B} & 32 «sí», 8 «no»: coinciden\\
+Toda $h(S)$ de esa batería pasa \code{verificador\_B} & 32 de 32\\
+\code{h\_sobre\_todas}: $h$ sobre \emph{todos} los independientes de tamaño $\ge m$ de 40 instancias $f(x)$ & 778 soluciones: todas pasan\\
+\code{varias\_soluciones}: hasta 5 soluciones distintas pedidas al solver por instancia, en 40 instancias & 200 soluciones: todas pasan\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Tabla 3. Salida de \code{make pruebas}. Es evidencia, no demostración.}
+\end{center}
+
+Para pedir otra solución al solver se agrega el corte $\sum_{v\in S} x_v \le |S|-1$ por cada $S$ ya encontrada (\code{programa\_A}, parámetro \code{excluir}).
+
+\subsection*{(2.6) Trazas}
+\textbf{Instancia «sí».}
+\[
+x = (x_1\lor \Nx_2\lor x_3)\land(\Nx_1\lor x_2\lor x_3)\land(\Nx_1\lor \Nx_2\lor \Nx_3),
+\qquad n=3,\ m=3.
+\]
+
+\begin{minipage}[t]{0.50\textwidth}\vspace{0pt}
+\includegraphics[width=\textwidth]{../figuras/traza_si.png}\\[-2pt]
+{\footnotesize Figura 1. $f(x)$: un triángulo por cláusula (gris) y aristas entre literales opuestos (rojo).
+En verde, el $S$ que devolvió \code{milp}. Generada por \code{traza.py}.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}\vspace{0pt}\small
+\begin{tabular}{@{}ll@{}}\toprule
+$f(x)$ & $N=9$, $|E|=15$, $k=m=3$\\
+Triángulos & 01, 02, 12; 34, 35, 45; 67, 68, 78\\
+Opuestos & 03, 06, 14, 28, 47, 58\\
+Programa & 9 variables, 16 restricciones\\
+\code{milp} & status 0 (óptimo)\\
+$x$ redondeado & $(0,0,1,0,1,0,1,0,0)$\\
+$S$ & $\{2,4,6\} = \{x_3,\ x_2,\ \Nx_1\}$\\
+\code{verificador\_A} & aprobado\\
+$h(S)$ & $x_1=\text{F},\ x_2=\text{V},\ x_3=\text{V}$\\
+\code{verificador\_B} & aprobado\\\bottomrule
+\end{tabular}
+\end{minipage}
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}\toprule
+Cláusula & Vértice de $S$ & Literales verdaderos bajo $h(S)$ & ¿Satisfecha?\\\midrule
+$C_1=(x_1\lor \Nx_2\lor x_3)$ & 2 ($x_3$) & $x_3$ & sí\\
+$C_2=(\Nx_1\lor x_2\lor x_3)$ & 4 ($x_2$) & $\Nx_1$, $x_2$, $x_3$ & sí\\
+$C_3=(\Nx_1\lor \Nx_2\lor \Nx_3)$ & 6 ($\Nx_1$) & $\Nx_1$ & sí\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Tabla 4. Verificación por cláusula de $h(S)$. Salida de \code{traza.py}.}
+\end{center}
+
+\textbf{Instancia «no».}
+Las 8 cláusulas posibles sobre $x_1,x_2,x_3$. Cada asignación viola exactamente una.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}\toprule
+$x$ & $n=3$, $m=8$\\
+$f(x)$ & $N=24$, $|E|=72$ (24 de triángulo y 48 entre opuestos), $k=8$\\
+Programa & 24 variables, 73 restricciones\\
+\code{milp} & status 2 («The problem is infeasible»)\\
+Respuesta & «no»: $f(x)$ no tiene solución, luego $x$ tampoco (por 2.3)\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Tabla 5. Traza «no». Salida de \code{traza.py}.}
+\end{center}
+
+% ================================================================= PARTE 3
+\section{¿Vale la pena el desvío?}
+
+\subsection*{(3.1) 3-SAT directo como programa entero}
+Implementado en \code{tres\_sat.programa\_B\_directo} y \code{resolver\_B\_directo}.
+
+\textbf{Variables.} Una $y_i\in\{0,1\}$ por variable de $x$. $y_i=1$ significa «$x_i$ es verdadera».
+
+\textbf{Restricciones.} Una por cláusula $C$:
+\[
+\sum_{x_i \in C} y_i \;+\; \sum_{\Nx_i \in C} (1-y_i) \;\ge\; 1 .
+\]
+\textbf{Objetivo.} Ninguno (factibilidad).
+
+\textbf{Tamaño.} Exactamente $n$ variables y $m$ restricciones.
+El camino por A usa $3m$ variables y $|E|+1=O(m^2)$ restricciones.
+
+\textbf{Lectura.} $x_i = $ V si y solo si $\operatorname{round}(y_i)=1$. La asignación pasa por \code{verificador\_B}.
+
+\pendiente{Argumentar brevemente que la formulación directa es correcta:
+de cada asignación que satisface $x$ sale una solución entera factible, y de cada solución entera factible sale una asignación que satisface $x$.}
+
+\subsection*{(3.2) Hipótesis}
+\pendiente{Copiar aquí la hipótesis de \code{HIPOTESIS.md}, escrita y con commit \emph{antes} de correr \code{experimento.py}.
+Debe responder: ¿qué camino será más rápido? ¿Por qué? ¿Hasta qué $n$ llegará cada uno en 60\,s?
+Citar el hash y la fecha del commit.}
+
+\subsection*{(3.3) Experimento}
+\textbf{Diseño} (\code{experimento.py}, valores por defecto).
+Tamaños $n\in\{20,40,60,80,100,150,200\}$.
+5 fórmulas por tamaño, con $m=\operatorname{round}(4.26\cdot n)$ y semilla 2026.
+Límite de 60\,s por llamada a \code{milp}.
+Por camino se mide: variables, restricciones, tiempo total, nodos de branch and bound (\code{res.mip\_node\_count}) y fracción resuelta (estado 0 o 2) dentro del límite.
+Si ningún camino queda indeterminado, se exige que los dos den la misma respuesta.
+
+\pendiente{Tabla 6: resumen por $n$ y camino, desde \code{resultados/resumen.csv}
+(columnas: $n$, camino, variables, restricciones, tiempo mediano, nodos medios, fracción resuelta, sí/no).
+Datos por instancia en \code{resultados/experimento.csv}. Corrida: \code{make experimento}.}
+\pendiente{Figuras 2--4: \code{figuras/experimento\_tiempo\_mediana.png},
+\code{figuras/experimento\_nodos\_media.png} y \code{figuras/experimento\_resueltas.png}.}
+\pendiente{Responder: ¿hasta qué tamaño $n$ llega cada camino dentro de 60\,s? Leerlo de la Tabla 6 y la Figura 4.}
+
+\subsection*{(3.4) Conclusión y amenazas a la validez}
+\pendiente{Conclusión: ¿se cumplió la hipótesis de (3.2)? Sustentar con la Tabla 6 y las Figuras 2--4.}
+\pendiente{Amenazas a la validez. Discutir al menos:
+(i) ¿el generador produce instancias fáciles?;
+(ii) la proporción $m=\operatorname{round}(4.26\cdot n)$ del generador: Moore y Mertens, \emph{The Nature of Computation}, §14.1.1 «First Light» y figura 14.2, reportan el umbral $\alpha_c\approx 4.267$ para fórmulas aleatorias $F_3(n,m)$; comprobar que \code{generar\_3sat} sigue ese modelo, citarlo y discutir qué significa para la dificultad de las instancias;
+(iii) qué cambia con otra máquina u otro solver.}
+
+% ================================================================= EXTRA
+\section*{Extra: algoritmo genético}
+Resolvemos A con un algoritmo genético (AG) en lugar de milp, regresamos con $h$ y validamos (\code{genetico.py}).
+El AG busca; no demuestra. Lo que devuelve pasa por los mismos verificadores.
+
+\textbf{Representación.} Un individuo es un vector $x\in\{0,1\}^N$, el mismo $x_v$ del programa entero.
+\textbf{Reparación.} En orden aleatorio, se conservan los vértices marcados que no chocan con los ya elegidos y luego se agrega todo vértice que quepa.
+Todo individuo queda como un independiente maximal. Costo $O(N+|E|)$.
+\textbf{Aptitud:} $|S|$.
+\textbf{Operadores:} torneo de 3, cruce uniforme, mutación bit a bit con probabilidad $1/N$ y elitismo de 1.
+Población 50, hasta 300 generaciones; para al llegar a $|S|=m$.
+
+\textbf{Validación.}
+\begin{enumerate}[label=(\arabic*)]
+\item \code{verificador\_A}: $S$ es independiente.
+\item $h(S)$ pasa por \code{verificador\_B}.
+\item Optimalidad: se compara $|S|$ con $\alpha(f(x))$, el tamaño del mayor independiente, que calcula milp con el mismo programa de (1.2), $k=0$ y objetivo $\max\sum_v x_v$ (\code{maximo\_A}).
+\end{enumerate}
+El AG nunca dice «no»: si no llega a $|S|=m$, el resultado es «indeterminado».
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+$n$ & $m$ & AG $=\alpha$ & «sí» certificado & s AG (media) & s milp $\alpha$ (media)\\\midrule
+5 & 21 & 5 / 5 & 3 & 0.21 & 0.06\\
+10 & 43 & 4 / 5 & 3 & 0.42 & 0.16\\
+20 & 85 & 4 / 5 & 2 & 1.59 & 1.09\\
+30 & 128 & 2 / 5 & 2 & 2.15 & 3.30\\
+40 & 170 & 0 / 5 & 0 & 4.82 & 16.79\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Tabla 7. Salida de \code{make ag} (\code{resultados/ag.csv}): semilla 2026, $m=\mathrm{round}(4.26\,n)$, 5 instancias por tamaño.}
+\end{center}
+En las 25 instancias, todo $S$ pasó \code{verificador\_A} y nunca superó a $\alpha$.
+Toda vez que $|S|=m$, $h(S)$ pasó \code{verificador\_B}.
+
+\pendiente{Interpretar la Tabla 7 con sus palabras: ¿por qué el AG deja de llegar al óptimo cuando $n$ crece? ¿Qué gana y qué pierde frente a milp? ¿Por qué no puede responder «no»?}
+
+% ================================================================= REPRO
+\section*{Reproducibilidad}
+Versiones fijadas en \code{requirements.txt}: scipy 1.18.1, numpy 2.5.5, matplotlib 3.11.2, streamlit 1.67.0. Python 3.12.
+\begin{itemize}
+\item \code{make todo}: crea el entorno y corre baterías, trazas, AG y experimento.
+\item Por partes: \code{make pruebas}, \code{make trazas}, \code{make ag}, \code{make experimento}.
+Prueba rápida: \code{.venv/bin/python experimento.py --rapido}.
+\item \code{make app}: app interactiva en Streamlit (\url{http://localhost:8501}).
+\item \code{make demo}: corre \code{demo\_datos.py} y abre la demo \code{demo.html}.
+\item Docker: \code{docker build -t idavuelta . \&\& docker run --rm -p 8501:8501 idavuelta}.
+\end{itemize}
+
+% ================================================================= FUENTES
+\section*{Fuentes y colaboración}
+\begin{itemize}
+\item S.~Dasgupta, C.~H.~Papadimitriou y U.~V.~Vazirani, \emph{Algorithms}, cap.~8:
+§8.1, pág.~249 (problema de búsqueda y SAT), pág.~250 (3SAT), pág.~254 (programación lineal entera) y pág.~255 (Independent Set);
+§8.2, pág.~258 (clase NP), pág.~259 (reducción entre problemas de búsqueda con $f$ y $h$) y pág.~260 (composición de reducciones);
+§8.3, págs.~263--265 (3SAT $\to$ Independent Set).
+\item C.~Moore y S.~Mertens, \emph{The Nature of Computation}, §14.1.1 «First Light», figura 14.2 (umbral $\alpha_c\approx 4.267$ de 3-SAT aleatorio).
+\item D.~Riofrío, \emph{Proyecto Final: Ida y vuelta}, enunciado CMP-4007 (004-ProyectoFinal.pdf).
+\item Documentación de \code{scipy.optimize.milp}, scipy 1.18.1: códigos de estado y \code{mip\_node\_count}.
+\end{itemize}
+
+% ================================================================= IA
+\section*{Declaración de uso de IA}
+\pendiente{Revisar con la respuesta del profesor sobre el transcript.}
+Se usó Claude Code (Anthropic), un agente de IA.
+Con él se implementó el código del repositorio, la app Streamlit, la demo HTML y el esqueleto de este informe.
+Las demostraciones y la hipótesis las escribieron los integrantes.
+Todos los números del informe vienen de ejecutar el código del repositorio.
+
+\end{document}
