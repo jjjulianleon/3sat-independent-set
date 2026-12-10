@@ -176,6 +176,7 @@ svg text{font-family:var(--body);font-weight:700;text-anchor:middle;dominant-bas
 <p id="notes" hidden></p>
 
 <!-- Resultados reales de milp. Los escribe `python demo_datos.py`; no se editan a mano. -->
+<script>const VIAJE=/*VIAJE*/null/*FIN VIAJE*/;</script>
 <script>const D=/*DATOS*/{"scipy": "1.18.1", "si": {"F": [[1, -2, 3], [-1, 2, 3], [-1, -2, -3]], "n": 3, "N": 9, "E": 15, "k": 3, "restricciones": 16, "status": 0, "mensaje": "Optimization terminated successfully. (HiGHS Status 7: Optimal)", "estado": "si", "S": [2, 4, 6], "relajacion_status": 0, "relajacion_x": [0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0], "soluciones": [[2, 4, 6], [0, 4, 8], [2, 5, 7], [1, 5, 7], [0, 5, 7]]}, "no": {"F": [[1, 2, 3], [1, 2, -3], [1, -2, 3], [1, -2, -3], [-1, 2, 3], [-1, 2, -3], [-1, -2, 3], [-1, -2, -3]], "n": 3, "N": 24, "E": 72, "k": 8, "restricciones": 73, "status": 2, "mensaje": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)", "estado": "no", "S": null, "relajacion_status": 0, "relajacion_x": [0.0, 0.667, 0.333, 0.667, 0.0, 0.0, 0.667, 0.333, 0.333, 0.333, 0.0, 0.667, 0.333, 0.667, 0.333, 0.333, 0.0, 0.667, 0.333, 0.0, 0.333, 0.0, 0.333, 0.667], "soluciones": []}, "baterias": {"A_si": 12, "A_no": 28, "A_no_relajacion_factible": 3, "B_si": 32, "B_no": 8, "h_todas": 778, "h_solver": 200}, "tamanos": [{"n": 20, "m": 85, "directo_var": 20, "directo_res": 85, "viaA_var": 255, "viaA_res": 1080}, {"n": 40, "m": 170, "directo_var": 40, "directo_res": 170, "viaA_var": 510, "viaA_res": 2117}, {"n": 60, "m": 256, "directo_var": 60, "directo_res": 256, "viaA_var": 768, "viaA_res": 3211}, {"n": 80, "m": 341, "directo_var": 80, "directo_res": 341, "viaA_var": 1023, "viaA_res": 4306}, {"n": 100, "m": 426, "directo_var": 100, "directo_res": 426, "viaA_var": 1278, "viaA_res": 5340}, {"n": 150, "m": 639, "directo_var": 150, "directo_res": 639, "viaA_var": 1917, "viaA_res": 8027}, {"n": 200, "m": 852, "directo_var": 200, "directo_res": 852, "viaA_var": 2556, "viaA_res": 10739}], "ag": {"corridas": [{"n": 20, "m": 85, "N": 255, "E": 1083, "estado": "si", "S": 85, "sat": 85, "alfa": 85, "historia": [82, 83, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 85]}, {"n": 30, "m": 128, "N": 384, "E": 1598, "estado": "indeterminado", "S": 126, "sat": 126, "alfa": 128, "historia": [123, 125, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126, 126]}], "resumen": [{"n": 5, "total": 5, "optimo": 5, "si": 3, "seg_ag": 0.21, "seg_milp": 0.06}, {"n": 10, "total": 5, "optimo": 4, "si": 3, "seg_ag": 0.42, "seg_milp": 0.16}, {"n": 20, "total": 5, "optimo": 4, "si": 2, "seg_ag": 1.59, "seg_milp": 1.09}, {"n": 30, "total": 5, "optimo": 2, "si": 2, "seg_ag": 2.15, "seg_milp": 3.3}, {"n": 40, "total": 5, "optimo": 0, "si": 0, "seg_ag": 4.82, "seg_milp": 16.79}]}}/*FIN DATOS*/;</script>
 
 <!-- Cálculos puros (sin DOM): f, h, verificadores, fuerza bruta y lector de fórmulas, igual que en Python. -->
@@ -321,7 +322,7 @@ function tablaB(F,a,anim){
 
 // ---------------- escenas ----------------
 const SI=D.si,NO=D.no;
-const SC=[
+let SC=[
 {name:"Portada",at:["X","FX","MILP","S","HS","OK","NO"],tok:"X",ref:"Proyecto Final · Par 1",idea:"Ida y vuelta: 3-SAT → Independent Set",
  note:"Nuestro par es el 1. No resolvemos 3-SAT directamente: lo traducimos a Independent Set, lo resolvemos con un programa entero en milp y traemos la respuesta de vuelta con h. El verificador de 3-SAT comprueba lo que regresa.",
  steps:[
@@ -542,6 +543,91 @@ const SC=[
  ]}
 ];
 
+// ---------------- modo viaje: la instancia que manda la app (app.py) ----------------
+// V = {F, n, N, E, k, status, mensaje, estado, S, soluciones, relajacion_status, relajacion_x, seg, nodos, fb, scipy}
+function escenasViaje(V){
+ const m=V.F.length,draw=m<=12,lab=V.F.flat(),LS=S=>"{"+S.map(v=>lit(lab[v])).join(", ")+"}";
+ const gr=(c,a)=>{if(draw)c.g=FG(V.F,{a})};
+ const st=V.estado==="si"?"«sí»":V.estado==="no"?"«no»":"indeterminado";
+ const fb=V.fb===null?"":`Fuerza bruta (2<sup>${V.n}</sup> = ${2**V.n} asignaciones): <b>${V.fb?"sí":"no"}</b> → ${(V.fb===(V.estado==="si"))?"coincide ✓":"NO coincide ✗"}.`;
+ const L=[];
+ L.push({name:"Instancia x",at:["X"],tok:"X",ref:"Instancia nueva",full:m>9,idea:"La instancia x de 3-SAT",
+  note:"Esta es la fórmula que nos dieron. Cada cláusula tiene exactamente tres literales de variables distintas.",
+  steps:[(c,a)=>{if(m<=9){const g=E("g",{class:a?"in":""},svg);V.F.forEach((cl,j)=>T(g,300,40+j*40,`C${j+1} = (${cl.map(lit).join(" ∨ ")})`,22,"cl"))}
+    else H(`<pre class="math">${V.F.map((cl,j)=>`C${j+1} = (${cl.map(lit).join(" ∨ ")})`).join("\n")}</pre>`,"",a);
+    say(`n = ${V.n} variables y m = ${m} cláusulas.`,a)}]});
+ L.push({name:"Traducción f",at:["X","FX"],tok:"FX",ref:"2.2",key:draw,full:!draw,idea:"f(x): un triángulo por cláusula y aristas entre opuestos",
+  note:"Un vértice por cada aparición de literal, un triángulo por cláusula, una arista entre cada x_i y cada ¬x_i, y k = m.",
+  steps:[
+  (c,a)=>{gr(c,a);if(c.g){c.g.allV("hide");c.g.allE("hide");seq(a,[...c.g.lab.keys()],Math.max(30,1500/V.N),i=>c.g.vc(i,"hide",false))}
+   say(`Un vértice por cada literal de cada cláusula: 3m = <b>${V.N}</b> vértices.`,a);if(!draw)say(`Con ${m} cláusulas el dibujo no se lee: seguimos con números.`,a)},
+  (c,a)=>{if(c.g){const t=c.g.E.filter(c.g.isTri);seq(a,t,Math.max(20,1500/t.length),([u,v])=>c.g.e(u,v).classList.remove("hide"))}
+   say(`Un triángulo por cláusula: <b>${3*m}</b> aristas.`,a)},
+  (c,a)=>{if(c.g){const o=c.g.E.filter(e=>!c.g.isTri(e));seq(a,o,Math.max(15,1500/Math.max(1,o.length)),([u,v])=>c.g.e(u,v).classList.remove("hide"))}
+   say(`Una arista entre cada x<sub>i</sub> y cada ¬x<sub>i</sub>: <b>${V.E-3*m}</b> aristas.`,a)},
+  (c,a)=>H(`<div class="counter"><b>k = ${V.k}</b><span>= m</span><span class="f">N = 3m = ${V.N} vértices · |E| = ${V.E} ≤ 3m + C(3m, 2) = O(m²)</span></div>`,"",a)
+  ]});
+ L.push({name:"milp",at:["X","FX","MILP"],tok:"MILP",ref:"1.2 · 1.4",key:draw,full:!draw,idea:"El programa entero de f(x), resuelto con milp",
+  note:"Una variable x_v ∈ {0,1} por vértice, x_u + x_v ≤ 1 por arista y Σ x_v ≥ k. El solver no se cree: leemos el estado y verificamos.",
+  steps:[
+  (c,a)=>{gr(c,a);H(`<div class="counter"><b>${V.N}</b><span>variables</span><b>${V.E+1}</b><span>restricciones</span><span class="f">x<sub>v</sub> ∈ {0,1} · x<sub>u</sub> + x<sub>v</sub> ≤ 1 por arista · Σ x<sub>v</sub> ≥ k = ${V.k}</span></div>`,"",a)},
+  (c,a)=>{say(`milp (scipy ${V.scipy}): <b>status ${V.status}</b> en ${V.seg.toFixed(3)} s${V.nodos!=null?`, ${V.nodos} nodos de branch and bound`:""}.`,a);
+   H(`<p class="src">${V.mensaje}</p>`,"",a);
+   if(V.estado==="si"){if(c.g)seq(a,V.S,Math.max(40,1200/V.S.length),v=>c.g.vc(v,"sel"));
+    const R=verA(V.N,fx(V.F).E,V.k,V.S);const ch=verifier("verificador_A (sin solver)",["|S| ≥ k","ninguna arista dentro de S"],a);
+    later(a,500,()=>ch(0,R.okSize,`|S| = ${R.size} ≥ k = ${V.k}`));later(a,900,()=>ch(1,!R.bad.length,"ninguna arista dentro de S"))}
+   else if(V.estado==="no")verdict("status 2: infactible. f(x) es «no».",false,a);
+   else H(`status ${V.status}: <b>indeterminado</b>. No es un «no»: el solver no terminó.`,"verdict wait",a)}
+  ]});
+ if(V.estado==="si"){
+  L.push({name:"Vuelta y h",at:["MILP","S","HS","OK"],tok:"HS",ref:"2.3 · 2.4",key:draw,full:!draw,idea:"De la S de milp a una asignación de x",
+   note:"Cada triángulo admite a lo sumo un vértice de S y hay m triángulos: uno por cláusula. S nunca tiene x_i y ¬x_i. h lee la asignación y verificador_B la comprueba.",
+   steps:[
+   (c,a)=>{gr(c,a);if(c.g)seq(a,V.S,Math.max(40,1200/V.S.length),v=>c.g.vc(v,"sel"));say(`S = ${LS(V.S)}`,a)},
+   (c,a)=>{if(c.g)seq(a,[...V.F.keys()],Math.max(120,2400/m),j=>{c.g.allE("hot",false);c.g.tri(j).forEach(([u,v])=>c.g.e(u,v).classList.add("hot"))},()=>c.g&&c.g.allE("hot",false));
+    say(`Cada triángulo admite a lo sumo un vértice de S.<br>Hay m = ${m} triángulos y |S| ≥ m: <b>exactamente uno por cláusula</b>.`,a)},
+   (c,a)=>{if(c.g){const s=new Set(V.S);c.g.E.filter(e=>!c.g.isTri(e)&&(s.has(e[0])||s.has(e[1]))).forEach(([u,v])=>c.g.e(u,v).classList.add("hot"))}
+    say("S nunca tiene x<sub>i</sub> y ¬x<sub>i</sub>: están unidos por una arista.",a)},
+   (c,a)=>{if(c.g)c.g.allE("hot",false);c.as=hS(V.S,lab,V.n);if(c.g)lab.forEach((l,i)=>valor(c.as,l)&&c.g.vc(i,"tru"));
+    say(`<b>h</b>: x<sub>i</sub> = V si S tiene x<sub>i</sub>, F si tiene ¬x<sub>i</sub>; las demás, F.<br>h(S): <b>${asig(c.as,V.n)}</b>.`,a)},
+   (c,a)=>{c.R=tablaB(V.F,c.as,a);say("verificador_B revisa cada cláusula.",a)},
+   (c,a)=>verdict(`h(S) satisface x: x es «sí».`,c.R.ok,a)
+   ]});
+  if(V.soluciones.length>1)L.push({name:"Otras S",at:["MILP","S","HS","OK"],tok:"S",ref:"2.5",key:draw,full:!draw,idea:"h funciona con cualquier S que devuelva milp",
+   note:"Le pedimos a milp otras soluciones con el corte Σ_{v∈S} x_v ≤ |S| − 1 por cada S ya vista. Todas pasan verificador_B.",
+   steps:[
+   (c,a)=>{gr(c,a);H(`Corte por cada S ya vista:<br>Σ<sub>v∈S</sub> x<sub>v</sub> ≤ |S| − 1`,"box sm",a);
+    say(`milp devolvió <b>${V.soluciones.length}</b> soluciones distintas de esta f(x).`,a);
+    c.btn=H(`<div class="btns">${V.soluciones.map((_,i)=>`<button data-s="${i}">S${i+1}</button>`).join("")}</div>`,"",a);c.out=H("","",a);
+    c.show=i=>{const Si=V.soluciones[i],as=hS(Si,lab,V.n),R=verB(V.F,as);if(c.g){c.g.sel(Si);c.g.allV("tru",false);lab.forEach((l,j)=>valor(as,l)&&c.g.vc(j,"tru"))}
+     c.btn.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===i));
+     c.out.innerHTML=`<p class="line new">S${i+1} = ${LS(Si)} → h(S): ${asig(as,V.n)} → verificador_B: <b class="${R.ok?"g":"r"}">${R.ok?"✓ aprobado":"✗"}</b></p>`};
+    c.btn.onclick=e=>{const b=e.target.closest("button");if(b)c.show(+b.dataset.s)}},
+   (c,a)=>seq(a,[...V.soluciones.keys()],900,i=>c.show(i)),
+   (c,a)=>{const ok=V.soluciones.every(Si=>verB(V.F,hS(Si,lab,V.n)).ok),dist=new Set(V.soluciones.map(Si=>asig(hS(Si,lab,V.n),V.n))).size;
+    verdict(`Las ${V.soluciones.length} pasan verificador_B (${dist} asignaciones distintas).`,ok,a)}
+   ]});
+ }
+ if(V.estado==="no")L.push({name:"Caso «no»",at:["X","FX","MILP","NO"],tok:"NO",ref:"2.6 · 1.5",key:draw,full:!draw,idea:"milp dice infactible, pero la relajación no",
+  note:"Estado 2: f(x) no tiene independiente de tamaño m, así que x es «no». La relajación lineal del mismo programa sí es factible.",
+  steps:[
+  (c,a)=>{gr(c,a);verdict("status 2 → x es «no».",false,a);if(fb)say(fb,a)},
+  (c,a)=>{const x=V.relajacion_x;if(c.g&&x)x.forEach((v,i)=>c.g.V[i].querySelector(".lb").textContent=frac(v));
+   say(`Relajación lineal (x<sub>v</sub> ∈ [0, 1]): <b>status ${V.relajacion_status}</b>${V.relajacion_status===0?", factible":""}.${x?` Σ x<sub>v</sub> = ${x.reduce((p,q)=>p+q,0).toFixed(2)} ≥ ${V.k}.`:""}${c.g?" Cada vértice muestra su x<sub>v</sub>.":""}`,a)},
+  (c,a)=>{if(c.g)c.g.V.forEach(v=>v.querySelector(".lb").textContent="½");say(`Con todo en ½: cada arista ½ + ½ = 1 ≤ 1, y Σ = 3m/2 = ${V.N/2} ≥ ${V.k}.`,a)},
+  (c,a)=>verdict("La programación lineal sola dice «sí» a una fórmula «no». Hace falta programación <b>entera</b>.",false,a)
+  ]});
+ L.push({name:"Resultado",at:V.estado==="si"?["X","FX","MILP","S","HS","OK"]:["X","FX","MILP","NO"],tok:V.estado==="si"?"OK":V.estado==="no"?"NO":"MILP",ref:"Cierre",full:true,
+  idea:`x es ${st}`,note:"resolver_B(x) = h(resolver_A(f(x))).",
+  steps:[
+  (c,a)=>{H("resolver_B(x) = h(resolver_A(f(x)))","eq",a);
+   H(`<div class="counter"><b>${st}</b><span>milp: status ${V.status} · ${V.seg.toFixed(3)} s${V.nodos!=null?` · ${V.nodos} nodos`:""}</span><span class="f">${V.estado==="si"?"h(S) pasó verificador_B.":V.estado==="no"?"Estado 2: infactible.":"El solver no terminó: no es un «no»."}</span></div>`,"",a);
+   if(fb)say(fb,a)}
+  ]});
+ return L;
+}
+if(VIAJE)SC=escenasViaje(VIAJE);
+
 // ---------------- mapa de ruta ----------------
 const RP={X:[70,44],FX:[380,44],MILP:[690,44],S:[690,94],HS:[380,94],OK:[70,94],NO:[930,69]};
 const RL={X:"x · 3-SAT",FX:"f(x) · Independent Set",MILP:"programa entero (milp)",S:"S",HS:"h(S)",OK:"verificador_B ✓",NO:"x es «no»"};
@@ -575,7 +661,7 @@ function go(s,step,a){
  $("#prev").disabled=s===0&&step===0;
  $("#next").disabled=s===SC.length-1&&step===sc.steps.length-1;
  notes.innerHTML=`<b>${sc.name}.</b> ${sc.note}`;
- history.replaceState(null,"","#"+s+"."+step);
+ try{history.replaceState(null,"","#"+s+"."+step)}catch(e){}
 }
 function next(){const n=SC[S].steps.length;if(ST<n-1)go(S,ST+1,true);else if(S<SC.length-1)go(S+1,0,true)}
 function prev(){if(ST>0)go(S,ST-1,false);else if(S>0)go(S-1,SC[S-1].steps.length-1,false)}

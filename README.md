@@ -11,7 +11,7 @@ respuesta de vuelta. Reducción: Dasgupta, Papadimitriou y Vazirani, *Algorithms
 | `reduccion.py` | `f`, `h` y `resolver_B(x) = h(resolver_A(f(x)))` |
 | `pruebas.py` | Baterías (1.4) y (2.5), y `h` sobre todas las soluciones de `f(x)` |
 | `traza.py` | Trazas «sí» y «no» paso a paso; figura en `figuras/` |
-| `app.py` | App interactiva: instancia → f(x) → milp → h(S) → verificador, otras soluciones y relajación |
+| `app.py` | App para la demo en vivo: escriben la instancia nueva, milp la resuelve y el viaje se recorre paso a paso con la misma interfaz de `demo.html` (grafo animado, h, verificadores, otras soluciones, relajación); además, programa entero y AG |
 | `demo.html` | Presentación interactiva paso a paso (abrir en el navegador; flechas ← → y N para notas) |
 | `demo_datos.py` | Corre milp y escribe en `demo.html` los resultados que muestra |
 | `hito/` | Hito de control del 1 de diciembre |
