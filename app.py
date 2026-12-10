@@ -7,7 +7,6 @@ import time
 
 import scipy
 import streamlit as st
-import streamlit.components.v1 as components
 
 from genetico import maximo_A, resolver_B_ag
 from independent_set import programa_A, relajacion_A, resolver_A, verificador_A
@@ -108,7 +107,7 @@ def datos_viaje():
 with t1:
     st.caption("Clic dentro de la demo y avancen con → / ←, o con los botones. N muestra las notas.")
     html = DEMO.replace("/*VIAJE*/null/*FIN VIAJE*/", json.dumps(datos_viaje(), ensure_ascii=False))
-    components.html(html, height=780, scrolling=False)
+    st.iframe(html, height=780)
 
 with t2:
     st.latex(r"x_v \in \{0,1\}\ \ \forall v, \qquad x_u + x_v \le 1\ \ \forall uv \in E, \qquad \sum_v x_v \ge k")
