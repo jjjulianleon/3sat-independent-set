@@ -136,6 +136,10 @@ footer{flex:none;display:flex;align-items:center;gap:10px;padding:10px 24px 14px
 .mat .cab{color:var(--mut);position:sticky;top:-4px;background:var(--card)}
 .mat i{font-style:normal;color:#A9AFC8}
 .mat .ya{background:#DDF1F3}
+.mat .xm{position:sticky;top:calc(1.45em - 4px);background:var(--card);border-bottom:2px solid var(--ink);font-weight:700}
+.mat .el{background:#CDEBED;box-shadow:0 0 0 2px #CDEBED}
+.mat b.el{background:var(--A);color:#fff;box-shadow:0 0 0 2px var(--A)}
+.mat .su{color:var(--si);font-weight:700}
 @media (max-width:1000px){.mat{font-size:14px}.mat div{gap:12px;padding:0 10px}}
 body.guiada #stage:has(.mat){grid-template-rows:fit-content(66%) minmax(0,1fr)}
 /* modo guiado (solo en la app): figura a la izquierda; a la derecha, la explicación y el código que corre */
@@ -824,18 +828,25 @@ function escenasViaje(V){
   (c,a)=>{const Es=fx(V.F).E,ver=Es.slice(0,60); // con más de 60 aristas se muestran las primeras
    limpia();
    say(`Cada arista es una fila de M: un 1 en sus dos vértices. <b>x[v]</b> es la variable del vértice v.`,a);
-   c.mat=H(`<div class="cab"><span>restricción</span><span>${V.N<=12?[...lab.keys()].join(" ")+"  ← vértice":"fila de M"}</span></div>`,"mat",a);
-   c.fila=(regla,uno)=>{c.mat.querySelector(".ya")?.classList.remove("ya");const d=document.createElement("div");d.className="ya";
+   c.mat=H(`<div class="cab"><span>restricción</span><span>${V.N<=12?[...lab.keys()].map(v=>`<em style="font-style:normal">${v}</em>`).join(" ")+"  ← vértice":"fila de M"}</span></div>`,"mat",a);
+   c.fila=(regla,uno)=>{c.mat.querySelector(".ya")?.classList.remove("ya");const d=document.createElement("div");d.className="ya";d.uno=uno;
     d.innerHTML=`<span>${regla}</span><span>${lab.slice(0,40).map((_,v)=>uno(v)?"<b>1</b>":"<i>0</i>").join(V.N<=12?" ":"")}${V.N>40?"…":""}</span>`;c.mat.appendChild(d);c.mat.scrollTop=c.mat.scrollHeight};
    seq(a,ver,Math.min(450,9000/ver.length),([u,v])=>{if(c.g){c.g.allE("hot",false);c.g.e(u,v).classList.add("hot")}c.fila(`x[${u}] + x[${v}] ≤ 1`,w=>w===u||w===v)},
     ()=>{if(c.g)c.g.allE("hot",false);if(Es.length>60)c.mat.insertAdjacentHTML("beforeend",`<div><span>… y ${Es.length-60} más</span></div>`);c.mat.scrollTop=c.mat.scrollHeight})},
   (c,a)=>{c.mat.previousElementSibling.remove();N0&&N0--;say(`La última fila suma todos: al menos k = <b>${V.k}</b>.<br>Eso es lo que recibe milp.`,a);c.fila(`Σ x[v] ≥ ${V.k}`,()=>true)},
-  (c,a)=>{c.mat.remove();say(`milp (scipy ${V.scipy}): <b>status ${V.status}</b> en ${V.seg.toFixed(3)} s${V.nodos!=null?`, ${V.nodos} nodos de branch and bound`:""}.`,a);
+  (c,a)=>{c.mat.remove();N0&&N0--;say(`milp (scipy ${V.scipy}): <b>status ${V.status}</b> en ${V.seg.toFixed(3)} s${V.nodos!=null?`, ${V.nodos} nodos de branch and bound`:""}.`,a);
    H(`<p class="src">${V.mensaje}</p>`,"",a);
   },
-  ...V.estado==="si"?[(c,a)=>{if(c.g)seq(a,V.S,Math.max(40,1200/V.S.length),v=>c.g.vc(v,"sel"));
-   say(`S = los vértices con x<sub>v</sub> = 1: ${LS(V.S)}.`,a)},
-  (c,a)=>{const R=verA(V.N,fx(V.F).E,V.k,V.S);const ch=verifier("verificador_A (sin solver)",["|S| ≥ k","ninguna arista dentro de S"],a);
+  ...V.estado==="si"?[(c,a)=>{limpia();say(`milp dejó en 1 los vértices pintados: S = ${LS(V.S)}.<br>En cada fila cuento los unos pintados.`,a);
+   const s=new Set(V.S),t=c.mat,filas=[...t.querySelectorAll("div:not(.cab)")].filter(d=>d.uno),gap=Math.max(40,1200/V.S.length),
+    x=document.createElement("div");t.classList.add("eleg");t.querySelector(".ya")?.classList.remove("ya");
+   x.className="xm";x.innerHTML=`<span>x que dio milp</span><span>${lab.slice(0,40).map((_,v)=>s.has(v)?"<b>1</b>":"<i>0</i>").join(V.N<=12?" ":"")}${V.N>40?"…":""}</span>`;
+   t.querySelector(".cab").after(x);side.appendChild(t);t.scrollTop=0;cabe();
+   // se pinta la columna de cada vértice elegido y después se suma fila por fila
+   seq(a,V.S,gap,v=>{if(c.g)c.g.vc(v,"sel");t.querySelectorAll("div").forEach(d=>d.children[1]?.children[v]?.classList.add("el"))},
+    ()=>seq(a,filas,Math.min(200,5000/filas.length),d=>{const q=V.S.filter(d.uno).length;d.insertAdjacentHTML("beforeend",`<span class="su">= ${q} ✓</span>`);
+     t.scrollTop=Math.max(t.scrollTop,d.offsetTop+d.offsetHeight-t.offsetTop-t.clientHeight+6)}))},
+  (c,a)=>{c.mat.remove();N0&&N0--;const R=verA(V.N,fx(V.F).E,V.k,V.S);const ch=verifier("verificador_A (sin solver)",["|S| ≥ k","ninguna arista dentro de S"],a);
     later(a,500,()=>ch(0,R.okSize,`|S| = ${R.size} ≥ k = ${V.k}`));later(a,900,()=>ch(1,!R.bad.length,"ninguna arista dentro de S"))}]
   :[(c,a)=>{if(V.estado==="no")verdict("status 2: infactible. f(x) es «no».",false,a);
    else H(`status ${V.status}: <b>indeterminado</b>. No es un «no»: el solver no terminó.`,"verdict wait",a)}]
@@ -962,7 +973,7 @@ function go(s,step,a){
   for(let z=1;side.scrollHeight>side.clientHeight+2&&z>.75;)side.style.zoom=z-=.03; // comparte la columna con el código: se encoge lo justo
   document.body.classList.remove("replay");
   codigo(sc.cod?.[step],a);programar();
-  const t=side.querySelector(".mat");if(t)t.scrollTop=t.scrollHeight}
+  const t=side.querySelector(".mat");if(t&&!(a&&t.matches(".eleg")))t.scrollTop=t.scrollHeight}
  try{history.replaceState(null,"",(corta||VIAJE?"#":"#t")+s+"."+step)}catch(e){}
 }
 function next(){const n=SC[S].steps.length;if(ST<n-1)go(S,ST+1,true);else if(S<SC.length-1)go(S+1,0,true)}
