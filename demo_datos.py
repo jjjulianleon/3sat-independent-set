@@ -77,6 +77,30 @@ def ag():
     return dict(corridas=corridas, resumen=resumen)
 
 
+def experimento():
+    """Resúmenes que escriben make experimento y make proporcion, más la separación «sí» / «no» de H3."""
+    def leer(nombre):
+        ruta = Path(f"resultados/{nombre}.csv")
+        if not ruta.exists():
+            return None
+        with open(ruta) as fh:
+            return list(csv.DictReader(fh))
+
+    def resumen(nombre):
+        filas = leer(nombre)
+        return filas and [dict(n=int(r["n"]), m=int(r["m"]), camino=r["camino"], t=float(r["tiempo_mediana"]),
+                               nodos=round(float(r["nodos_media"])), resueltas=round(5 * float(r["resueltas"])),
+                               si=int(r["si"]), no=int(r["no"])) for r in filas]
+
+    filas, h3 = leer("experimento"), []
+    for n, camino in dict.fromkeys((int(r["n"]), r["camino"]) for r in filas or []):
+        g = {e: [r for r in filas if (int(r["n"]), r["camino"], r["estado"]) == (n, camino, e)] for e in ("si", "no")}
+        h3.append(dict(n=n, camino=camino, **{e: g[e] and dict(
+            total=len(g[e]), t=statistics.median(float(r["tiempo"]) for r in g[e]),
+            nodos=round(statistics.median(int(r["nodos"]) for r in g[e]))) or None for e in g}))
+    return dict(resumen=resumen("resumen"), proporcion=resumen("resumen_proporcion"), h3=h3)
+
+
 if __name__ == "__main__":
     si_A, no_A, no_rel = bateria_A()
     si_B, no_B = bateria_B()
@@ -88,6 +112,7 @@ if __name__ == "__main__":
                       h_todas=h_sobre_todas(), h_solver=varias_soluciones()),
         tamanos=tamanos(),
         ag=ag(),
+        experimento=experimento(),
     )
     bloque = "/*DATOS*/" + json.dumps(datos, ensure_ascii=False) + "/*FIN DATOS*/"
     html = open("demo.html", encoding="utf-8").read()

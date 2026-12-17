@@ -112,14 +112,16 @@ def graficar(resumen, limite, nombre_archivo, por_ratio):
     for clave, etiqueta, log in [("tiempo_mediana", "tiempo (s, mediana)", True), ("nodos_media", "nodos B&B (media)", True),
                                  ("resueltas", f"fracción resuelta en {limite} s", False)]:
         fig, ax = plt.subplots(figsize=(5, 3.2))
-        for camino, nombre in [("via_A", "por Independent Set"), ("directo", "3-SAT directo")]:
+        for camino, nombre, color in [("via_A", "por Independent Set", "#0B8F6A"), ("directo", "3-SAT directo", "#B5179E")]:
             pts = [(r["m"] / r["n"] if por_ratio else r["n"], r[clave]) for r in resumen if r["camino"] == camino]
-            ax.plot(*zip(*pts), marker="o", label=nombre)
+            ax.plot(*zip(*pts), marker="s" if camino == "via_A" else "o", color=color, label=nombre)
         if log:
             ax.set_yscale("symlog" if clave == "nodos_media" else "log")
         ax.set_xlabel("m/n (cláusulas por variable)" if por_ratio else "n (variables de 3-SAT)")
         ax.set_ylabel(etiqueta)
-        ax.legend()
+        if clave == "tiempo_mediana":
+            ax.axhline(limite, color="gray", ls="--", lw=1)  # en el límite, el tiempo es solo el corte
+        ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1), ncol=2, frameon=False)
         fig.tight_layout()
         fig.savefig(f"figuras/{nombre_archivo}_{clave}.png", dpi=200)
         plt.close(fig)
