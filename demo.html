@@ -30,7 +30,8 @@ textarea{font:19px/1.35 var(--mono);width:100%;padding:10px 12px;border:2px soli
 #rt .st.on rect{fill:var(--ink);stroke:var(--ink)}
 #rt .st text{font:700 13.5px var(--body);fill:var(--mut);text-anchor:middle;transition:fill .4s}
 #rt .st.on text{fill:#fff}
-#rt .eg{font:700 13px var(--mono);fill:var(--mut);text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:13;stroke-linejoin:round}
+#rt .eg{font:700 13px var(--mono);fill:var(--mut);text-anchor:middle}
+#rt .tapa{fill:var(--paper)}
 #rt .eg.lit{fill:var(--ink)}
 #tok{fill:#fff;stroke:var(--ink);stroke-width:3.5;transition:transform .7s cubic-bezier(.6,0,.3,1)}
 
@@ -851,13 +852,13 @@ let corta=!VIAJE&&!location.hash.startsWith("#t");
 SC=corta?CORTA:COMPLETA;
 
 // ---------------- mapa de ruta ----------------
-const RP={X:[75,17,126],FX:[365,17,200],MILP:[668,17,206],S:[668,49,60],HS:[365,49,80],OK:[95,49,166],NO:[932,33,116]}; // x, y, ancho
+const RP={X:[75,17,126],FX:[365,17,200],MILP:[668,17,206],S:[668,49,60],HS:[365,49,80],OK:[95,49,166],NO:[942,33,108]}; // x, y, ancho
 const RL={X:"x · 3-SAT",FX:"f(x) · Independent Set",MILP:"programa entero (milp)",S:"S",HS:"h(S)",OK:"verificador_B ✓",NO:"x es «no»"};
-const RS=[["X","FX","ida","f","M75 17H365",202,17],["FX","MILP","ida","resolver_A","M365 17H668",515,17],["MILP","S","vta","status 0","M768 20C822 20 822 49 780 49H668",744,49],
- ["S","HS","vta","h","M668 49H365",522,49],["HS","OK","vta","verifica","M365 49H95",252,49],["MILP","NO","nob","status 2","M768 14H850C868 14 862 33 880 33",822,14]];
+const RS=[["X","FX","ida","f","M75 17H365",202,17],["FX","MILP","ida","resolver_A","M365 17H668",515,17],["MILP","S","vta","status 0","M768 20C806 20 806 49 775 49H668",738,49],
+ ["S","HS","vta","h","M668 49H365",522,49],["HS","OK","vta","verifica","M365 49H95",252,49],["MILP","NO","nob","status 2","M768 14H872C888 14 880 33 895 33",842,14]];
 const rt=$("#rt");
 const RE={};
-for(const [p,q,cls,lab,d,lx,ly] of RS){RE[p+q]=[E("path",{d,class:"trk "+cls},rt),T(rt,lx,ly,lab,13,"eg")]}
+for(const [p,q,cls,lab,d,lx,ly] of RS){const w=lab.length*7.9+10;RE[p+q]=[E("path",{d,class:"trk "+cls},rt),(E("rect",{class:"tapa",x:lx-w/2,y:ly-6,width:w,height:12},rt),T(rt,lx,ly,lab,13,"eg"))]}
 const RN={};
 for(const k in RP){const g=E("g",{class:"st"},rt),[x,y,w]=RP[k];E("rect",{x:x-w/2,y:y-13,width:w,height:26,rx:13},g);T(g,x+4,y,RL[k],13.5);RN[k]=g}
 const tok=E("circle",{id:"tok",r:6,cx:0,cy:0},rt);
