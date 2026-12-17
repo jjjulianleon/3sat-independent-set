@@ -5,9 +5,11 @@
 > previas, que siguen en el historial con su fecha: la de Julián León (commit `4261e1c`, 17 dic 2026,
 > 00:47) y la de María Emilia Granda (commits `f02d292`, 00:04, y `b80e2eb`, 00:08).
 >
-> Uso de IA: Julián razonó y dictó su versión con Claude Code como guía, que corrigió el dictado, unió
-> las frases y propuso la regla de 3 de 5. La versión de María Emilia y las secundarias H2 y H3 las
-> redactó Claude Code a pedido de los integrantes. Claude Code también juntó las dos versiones.
+> Uso de IA: la hipótesis es un trabajo conjunto de los dos integrantes, con Claude Code como apoyo. Parte
+> del razonamiento salió de preguntas guiadas. Claude Code también corrigió el dictado, ayudó a redactar el
+> texto (incluidas H2 y H3) a partir del dictado y los pedidos de los integrantes, propuso la regla de 3 de 5
+> y juntó las dos versiones. El detalle está en la declaración de uso de IA del informe.
+> (Esta nota se actualizó después de empezar la corrida; las predicciones no cambiaron.)
 
 ## 1. En qué coincidimos (hipótesis general)
 
