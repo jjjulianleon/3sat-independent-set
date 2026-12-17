@@ -7,6 +7,7 @@
 \usepackage[hidelinks]{hyperref}
 \setlist{itemsep=1pt,topsep=2pt}
 \setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\graphicspath{{../figuras/}{figuras/}}
 \newcommand{\Nx}{\neg x}
 \sloppy
 \newcommand{\code}[1]{\texttt{#1}}
@@ -17,6 +18,12 @@
   fonttitle=\bfseries\small,title={PENDIENTE (lo escriben los integrantes)},
   left=4pt,right=4pt,top=2pt,bottom=2pt}
 \newcommand{\pendiente}[1]{\begin{cajapendiente}\small #1\end{cajapendiente}}
+
+% Borrador: ideas dictadas por los integrantes, aún sin redactar. Borrar estas cajas antes de entregar.
+\newtcolorbox{cajaproceso}{breakable,colback=blue!5,colframe=blue!55!black,
+  fonttitle=\bfseries\small,title={EN PROCESO (ideas propias, falta redactar)},
+  left=4pt,right=4pt,top=2pt,bottom=2pt}
+\newcommand{\enproceso}[1]{\begin{cajaproceso}\small #1\end{cajaproceso}}
 
 \newtheorem*{teorema}{Teorema}
 
@@ -171,7 +178,7 @@ El programa exige que esa suma sea al menos $k$:
 Por lo tanto, $S$ es un certificado de $(G,k)$. \hfill$\qed$
 
 \textbf{Redondeo.}
-\code{milp} puede devolver $0{,}9999999$ en un vértice y $0{,}0000001$ en otro.
+\code{milp} puede devolver 0.9999999 en un vértice y 0.0000001 en otro.
 Al redondear cada uno al entero, el primero da 1 y el segundo da 0.
 Eso dice si el vértice está o no está en el certificado, así que obtenemos la $S$ correcta.
 Además, \code{verificador\_A} comprueba esa $S$ en aritmética entera.
@@ -346,7 +353,6 @@ Ese literal es verdadero, y con él ya se satisface la cláusula, sin importar l
 Pasa lo mismo con todas las demás.
 Por lo tanto, la asignación satisface $x$. \hfill$\qed$
 
-
 \subsection*{(2.4) El regreso $h$}
 \textbf{Algoritmo} (\code{reduccion.h}).
 Entrada: un independiente $S$ de $f(x)$ con $|S|\ge m$.
@@ -411,7 +417,7 @@ x = (x_1\lor \Nx_2\lor x_3)\land(\Nx_1\lor x_2\lor x_3)\land(\Nx_1\lor \Nx_2\lor
 \]
 
 \begin{minipage}[t]{0.50\textwidth}\vspace{0pt}
-\includegraphics[width=\textwidth]{../figuras/traza_si.png}\\[-2pt]
+\includegraphics[width=\textwidth]{traza_si.png}\\[-2pt]
 {\footnotesize Figura 1. $f(x)$: un triángulo por cláusula (gris) y aristas entre literales opuestos (rojo).
 En verde, el $S$ que devolvió \code{milp}. Generada por \code{traza.py}.}
 \end{minipage}\hfill
@@ -482,31 +488,183 @@ Pedir que sea al menos 1 es lo mismo que pedir que la cláusula se cumpla, porqu
 \end{itemize}
 
 \subsection*{(3.2) Hipótesis}
-\pendiente{Copiar aquí la hipótesis de \code{HIPOTESIS.md}, escrita y con commit \emph{antes} de correr \code{experimento.py}.
-Debe responder: ¿qué camino será más rápido? ¿Por qué? ¿Hasta qué $n$ llegará cada uno en 60\,s?
-Citar el hash y la fecha del commit.}
+Contenido de \code{HIPOTESIS.md}, con commit antes de la corrida del experimento completo, que empezó el 17 de diciembre de 2026 a las 00:54.
+Aquí lo reorganizamos en un solo texto, sin cambiar las predicciones.
+Antes solo se había corrido la prueba rápida del código (\code{--rapido}).
+La escribimos entre los dos. Commits, todos del 17 de diciembre: \code{f02d292} (00:04), \code{b80e2eb} (00:08, agrega H2 y H3), \code{4261e1c} (00:47) y \code{7177985} (00:52, texto unido).
+
+\textbf{Hipótesis general.}
+El camino directo será más rápido que el de Independent Set en todos los tamaños, y la diferencia crecerá con $n$.
+
+\textbf{Por qué.}
+\begin{enumerate}[label=\arabic*.]
+\item \emph{Tamaño.} El programa directo tiene $n$ variables y $m$ restricciones.
+El de Independent Set tiene $3m$ variables y $|E|+1$ restricciones: $3m$ aristas de los triángulos más una por cada par $x_i$ / $\Nx_i$ en cláusulas distintas.
+Para $n=100$ son 100 variables y 426 restricciones contra 1278 variables y 5365 restricciones: unas 13 veces más variables y 12 veces más restricciones.
+Con $n=200$ son más de 2300 variables más que en el directo.
+Cada nodo de branch and bound resuelve un programa lineal más grande.
+\item \emph{Cómo avanzan las ramas.} En el directo avanzan parejo: si ya sabemos el valor de una variable, sea 1 o 0, únicamente nos toca decidir las otras.
+En el grafo, cuando se elige un vértice, ya se satisface todo ese triángulo y se ponen en 0 los opuestos.
+Pero cuando no se elige, todavía quedan muchas opciones, porque lo único que dice es que no se eligió ese vértice para esa cláusula.
+Como esa rama deja tanto por decidir, creemos que el grafo abre más nodos.
+\item \emph{Soluciones repetidas.} El directo ramifica sobre las $n$ variables de la fórmula ($2^n$ asignaciones).
+Independent Set ramifica sobre $3m$ vértices, y una misma asignación corresponde a muchos independientes, según qué literal verdadero se elija en cada cláusula.
+Esa simetría hace que branch and bound explore más nodos para probar un «no».
+El presolve de HiGHS podría detectar los triángulos como cliques y achicar la diferencia, pero no esperamos que la elimine.
+\item \emph{La relajación no favorece a ninguno.} Con todo en $\tfrac12$, cada cláusula da $\tfrac32\ge 1$ en el directo; en Independent Set cada arista da $\tfrac12+\tfrac12=1\le 1$ y la suma da $\tfrac{3m}{2}\ge m$.
+Las dos relajaciones son factibles siempre, también en las fórmulas insatisfacibles, así que los dos caminos dependen de ramificar.
+\end{enumerate}
+
+\textbf{Hasta qué $n$ llega cada uno en 60\,s.}
+El grafo se pasa antes de los 60\,s y el directo llega a un $n$ mayor, por varios tamaños de la lista.
+Esperamos que el directo resuelva todas las instancias hasta $n\approx 80$ y empiece a fallar en $n=100$--$150$, y que Independent Set resuelva todas hasta $n\approx 40$ y empiece a fallar en $n=60$--$80$.
+Lo revisamos con dos criterios: resolver todas las fórmulas de un tamaño, o al menos 3 de las 5.
+
+\textbf{Hipótesis secundarias} (para las amenazas a la validez de 3.4).
+\begin{itemize}
+\item \textbf{H2, la proporción $m/n$.} Con $n$ fijo, el tiempo y los nodos de los dos caminos tendrán un pico cerca de $m/n\approx 4.26$ y bajarán hacia los dos lados.
+Con pocas cláusulas casi todas las fórmulas serán «sí» y el solver encontrará una solución pronto; con muchas, casi todas serán «no» y la contradicción aparecerá con poco ramificado.
+Esperamos que el directo sea más rápido en todas las proporciones.
+Moore y Mertens reportan el umbral $\alpha_c\approx 4.267$ (§14.1.1, figura 14.2) y que el algoritmo DPLL tarda más cerca de él (§14.1.2, figura 14.3).
+Experimento: $n=60$, $m/n\in\{3,\,3.5,\,4,\,4.26,\,4.5,\,5,\,6\}$, 5 fórmulas por proporción, semilla fija y límite de 60\,s.
+\item \textbf{H3, «sí» frente a «no».} En los dos caminos, las instancias «no» tendrán más nodos y más tiempo que las «sí» del mismo tamaño, y la diferencia crecerá con $n$.
+Para responder «sí», branch and bound puede parar en cuanto encuentra una solución; para responder «no» tiene que descartar todas las ramas.
+Se revisa con las mismas mediciones del experimento principal.
+\end{itemize}
 
 \subsection*{(3.3) Experimento}
 \textbf{Diseño} (\code{experimento.py}, valores por defecto).
 Tamaños $n\in\{20,40,60,80,100,150,200\}$.
 5 fórmulas por tamaño, con $m=\operatorname{round}(4.26\cdot n)$ y semilla 2026.
 Límite de 60\,s por llamada a \code{milp}.
-Por camino se mide: variables, restricciones, tiempo total, nodos de branch and bound (\code{res.mip\_node\_count}) y fracción resuelta (estado 0 o 2) dentro del límite.
+Por camino se mide: variables, restricciones, tiempo total, nodos de branch and bound y fracción resuelta (estado 0 o 2) dentro del límite.
 Si ningún camino queda indeterminado, se exige que los dos den la misma respuesta.
 
-\pendiente{Tabla 6: resumen por $n$ y camino, desde \code{resultados/resumen.csv}
-(columnas: $n$, camino, variables, restricciones, tiempo mediano, nodos medios, fracción resuelta, sí/no).
-Datos por instancia en \code{resultados/experimento.csv}. Corrida: \code{make experimento}.}
-\pendiente{Figuras 2--4: \code{figuras/experimento\_tiempo\_mediana.png},
-\code{figuras/experimento\_nodos\_media.png} y \code{figuras/experimento\_resueltas.png}.}
-\pendiente{Responder: ¿hasta qué tamaño $n$ llega cada camino dentro de 60\,s? Leerlo de la Tabla 6 y la Figura 4.}
+Los nodos se leen del registro de HiGHS, porque \code{res.mip\_node\_count} viene vacío cuando la respuesta es «no».
+Máquina: Apple M1 Pro, 32\,GB, macOS 27.2.1.
+
+\begin{center}\small
+\begin{tabular}{@{}rrlrrrrrr@{}}\toprule
+$n$ & $m$ & Camino & Variables & Restr. (media) & Tiempo mediano (s) & Nodos (media) & Resueltas & sí / no\\\midrule
+20 & 85 & directo & 20 & 85 & 0.007 & 5 & 5 de 5 & 3 / 2\\
+ & & por A & 255 & 1080 & 1.33 & 140 & 5 de 5 & 3 / 2\\
+40 & 170 & directo & 40 & 170 & 0.007 & 13 & 5 de 5 & 4 / 1\\
+ & & por A & 510 & 2117 & 3.00 & 469 & 5 de 5 & 4 / 1\\
+60 & 256 & directo & 60 & 256 & 0.007 & 1 & 5 de 5 & 5 / 0\\
+ & & por A & 768 & 3211 & 10.45 & 1677 & 5 de 5 & 5 / 0\\
+80 & 341 & directo & 80 & 341 & 0.009 & 91 & 5 de 5 & 4 / 1\\
+ & & por A & 1023 & 4306 & 53.03 & 2269 & 3 de 5 & 3 / 0\\
+100 & 426 & directo & 100 & 426 & 0.87 & 422 & 5 de 5 & 2 / 3\\
+ & & por A & 1278 & 5340 & límite & 1584 & 1 de 5 & 1 / 0\\
+150 & 639 & directo & 150 & 639 & 8.16 & 3661 & 5 de 5 & 2 / 3\\
+ & & por A & 1917 & 8027 & límite & 540 & 0 de 5 & 0 / 0\\
+200 & 852 & directo & 200 & 852 & límite & 15684 & 2 de 5 & 2 / 0\\
+ & & por A & 2556 & 10739 & límite & 214 & 0 de 5 & 0 / 0\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Tabla 6. Salida de \code{make experimento} (\code{resultados/resumen.csv}; por instancia en \code{resultados/experimento.csv}). «Límite»: la mediana llegó a los 60\,s.}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.325\textwidth]{experimento_tiempo_mediana.png}\hfill
+\includegraphics[width=0.325\textwidth]{experimento_nodos_media.png}\hfill
+\includegraphics[width=0.325\textwidth]{experimento_resueltas.png}\\[-1pt]
+{\footnotesize Figuras 2, 3 y 4. Tiempo mediano (la línea gris es el límite), nodos medios y fracción resuelta en 60\,s.}
+\end{center}
+
+\textbf{Cómo leer los nodos.}
+Las fórmulas sin resolver cuentan los nodos abiertos hasta el corte, no los que harían falta.
+Por eso, desde $n=100$, los nodos por A no muestran cuántos necesita.
+Con $n=200$, en 60\,s, las fórmulas cortadas abrieron entre 24\,168 y 28\,113 nodos en el directo y entre 173 y 232 por A.
+
+\textbf{Hasta qué $n$ llega cada camino en 60\,s.}
+Con el criterio de resolver las 5 fórmulas, el directo llega a $n=150$ y el camino por A, a $n=60$.
+Con el criterio de al menos 3 de 5, el directo llega a $n=150$ y el camino por A, a $n=80$.
+
+\textbf{«Sí» frente a «no» (H3).}
+\begin{center}\small
+\begin{tabular}{@{}rllll@{}}\toprule
+ & \multicolumn{2}{c}{Directo: segundos / nodos} & \multicolumn{2}{c}{Por A: segundos / nodos}\\
+$n$ & «sí» & «no» & «sí» & «no»\\\midrule
+20 & 0.007 / 1 & 0.045 / 11 & 0.38 / 1 & 1.57 / 290\\
+40 & 0.007 / 1 & 0.14 / 59 & 2.95 / 184 & 11.43 / 1625\\
+60 & 0.007 / 1 & no hubo & 10.45 / 808 & no hubo\\
+80 & 0.008 / 1 & 0.43 / 203 & 49.43 / 2135 & sin resolver\\
+100 & 0.009 / 1 & 0.93 / 740 & 41.59 / 1220 & sin resolver\\
+150 & 0.013 / 1 & 8.44 / 5157 & sin resolver & sin resolver\\
+200 & 0.024 / 1 & ninguna resuelta & sin resolver & ninguna resuelta\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Tabla 7. Medianas de las fórmulas resueltas, separadas por respuesta. Una excepción: con $n=80$, una «sí» costó al directo 0.47\,s y 250 nodos, más que la «no». Con $n=200$ hay 3 fórmulas que ningún camino resolvió, así que no sabemos su respuesta.}
+\end{center}
+
+\textbf{Proporción de cláusulas (H2).}
+Corrida aparte con $n=60$: \code{make proporcion}.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrrrrr@{}}\toprule
+ & & & \multicolumn{3}{c}{Directo} & \multicolumn{3}{c}{Por A}\\
+$m/n$ & $m$ & sí / no & tiempo (s) & nodos & resueltas & tiempo (s) & nodos & resueltas\\\midrule
+3 & 180 & 5 / 0 & 0.007 & 1 & 5 de 5 & 1.64 & 7 & 5 de 5\\
+3.5 & 210 & 5 / 0 & 0.007 & 1 & 5 de 5 & 2.64 & 214 & 5 de 5\\
+4 & 240 & 4 / 1 & 0.007 & 40 & 5 de 5 & 14.49 & 2651 & 4 de 5\\
+4.26 & 256 & 2 / 3 & 0.18 & 58 & 5 de 5 & 52.10 & 4520 & 3 de 5\\
+4.5 & 270 & 2 / 3 & 0.25 & 82 & 5 de 5 & límite & 3422 & 2 de 5\\
+5 & 300 & 0 / 5 & 0.24 & 57 & 5 de 5 & límite & 3490 & 1 de 5\\
+6 & 360 & 0 / 5 & 0.27 & 41 & 5 de 5 & 45.76 & 1837 & 4 de 5\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Tabla 8. Tiempo mediano y nodos medios con 5 fórmulas por proporción (\code{resultados/resumen\_proporcion.csv}). La columna sí / no es la respuesta del directo, que resolvió todas.}
+\end{center}
 
 \subsection*{(3.4) Conclusión y amenazas a la validez}
-\pendiente{Conclusión: ¿se cumplió la hipótesis de (3.2)? Sustentar con la Tabla 6 y las Figuras 2--4.}
-\pendiente{Amenazas a la validez. Discutir al menos:
-(i) ¿el generador produce instancias fáciles?;
-(ii) la proporción $m=\operatorname{round}(4.26\cdot n)$ del generador: Moore y Mertens, \emph{The Nature of Computation}, §14.1.1 «First Light» y figura 14.2, reportan el umbral $\alpha_c\approx 4.267$ para fórmulas aleatorias $F_3(n,m)$; comprobar que \code{generar\_3sat} sigue ese modelo, citarlo y discutir qué significa para la dificultad de las instancias;
-(iii) qué cambia con otra máquina u otro solver.}
+\begin{center}\small
+\begin{tabular}{@{}p{5.6cm}p{10.6cm}@{}}\toprule
+Predicción de (3.2) & Medición\\\midrule
+El directo es más rápido en todos los tamaños & Menor tiempo mediano en 6 de 7 tamaños. En $n=200$ las dos medianas llegan al límite; el directo resuelve 2 de 5 y por A, ninguna.\\
+La diferencia crece con $n$ & Por A tarda unas 180, 400, 1500 y 6000 veces más en $n=20$, 40, 60 y 80. Desde $n=100$ el corte impide calcular la razón.\\
+El grafo abre más nodos & Sí en $n\le 100$. En $n=150$ y 200 no se puede comparar, porque todas las corridas por A se cortaron.\\
+El directo resuelve todas hasta $n\approx 80$ y falla en 100--150 & Resuelve todas hasta $n=150$ y falla en $n=200$.\\
+Por A resuelve todas hasta $n\approx 40$ y falla en 60--80 & Resuelve todas hasta $n=60$ y falla desde $n=80$.\\
+H3: las «no» cuestan más que las «sí» & En las medianas del directo, sí, en los 5 tamaños con las dos respuestas. Por A solo se puede comparar en $n=20$ y 40, y ahí también.\\
+H2: lo más difícil está cerca de $m/n\approx 4.26$ y baja hacia los dos lados & En parte. Directo: los nodos tienen su máximo en 4.5 y bajan después, pero el tiempo sube hasta 4.5 y ya no baja. Por A: los tiempos más altos están en 4.5 y 5, donde la mediana llega al límite, y bajan en 6.\\
+H2: el directo es más rápido en todas las proporciones & Sí, en las 7.\\\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Tabla 9. Predicción frente a medición, con los datos de las Tablas 6 a 8.}
+\end{center}
+
+\textbf{Conclusión.}
+Se cumplió la hipótesis en lo principal: el camino directo fue más rápido y llegó más lejos.
+Con la regla de 3 de 5, el directo llegó hasta $n=150$ y el del grafo hasta $n=80$.
+El directo fue más rápido en 6 de los 7 tamaños.
+En $n=200$ las dos medianas llegaron al límite, así que no se pueden comparar los tiempos, pero el directo resolvió 2 de 5 y el grafo ninguna.
+
+Lo que creemos que mejor explica que el grafo sea más lento es la gran cantidad de ramas que tiene que recorrer.
+Con $n=60$ abrió 1677 nodos en promedio, contra 1 del directo.
+El tamaño del programa también influye, y el experimento no separa las dos razones.
+
+Para resolver una fórmula grande nos iríamos por el camino directo, porque usa mucho menos tiempo y, en los tamaños donde se pueden comparar ($n\le 100$), muchos menos nodos.
+El desvío sirvió para pasar de 3-SAT a Independent Set y regresar.
+Muestra que Independent Set es al menos tan difícil como 3-SAT: si hubiera un algoritmo rápido para Independent Set, con $f$ y $h$ también lo habría para 3-SAT (DPV §8.2, pág.~260).
+
+\textbf{Amenazas a la validez.}
+
+\emph{¿El generador produce instancias fáciles?}
+Las fórmulas del experimento no son fáciles, porque $m/n=4.26$ está cerca del umbral $\alpha_c\approx 4.267$ de Moore y Mertens (§14.1.1, figura 14.2), y \code{generar\_3sat} sigue su mismo modelo.
+Con $n=60$, el grafo tardó 1.64\,s con $m/n=3$ y 52.10\,s con $4.26$ (Tabla 8).
+Con pocas cláusulas es más fácil, porque hay que satisfacer menos condiciones.
+Esperábamos que con más cláusulas el tiempo volviera a bajar, y en el directo no bajó.
+La conclusión vale para fórmulas al azar con esa proporción, no para cualquier fórmula.
+
+\emph{Solo 5 fórmulas por punto.}
+No se puede sacar la conclusión a partir de un solo conjunto de 5 fórmulas al azar, porque puede ser que justo en esa corrida salieran más sencillas.
+Pasó con $n=60$ y $m/n=4.26$: en dos corridas con fórmulas distintas, la mediana del grafo fue 10.45\,s y 52.10\,s.
+En la primera las 5 fórmulas tenían solución; en la segunda, solo 2.
+Aun así, el directo ganó en las dos.
+
+\emph{Otra máquina.}
+Con una computadora el doble de rápida se resolverían las fórmulas en menos tiempo, o más fórmulas en los mismos 60\,s.
+No creemos que cambie el ganador, porque la diferencia es bastante grande: en los tamaños donde se pudo medir ($n\le 80$), el grafo tardó entre unas 180 y 6000 veces más.
+
+\emph{Otro solver.}
+Un solver que decide de otra forma qué rama abrir primero también puede variar la cantidad de fórmulas que llega a resolver, y cambiaría los nodos.
+Creemos que el método directo seguiría ganando, pero solo medimos con HiGHS, así que no lo podemos asegurar.
 
 % ================================================================= EXTRA
 \section*{Extra: algoritmo genético}
@@ -537,7 +695,7 @@ $n$ & $m$ & AG $=\alpha$ & «sí» certificado & s AG (media) & s milp $\alpha$ 
 30 & 128 & 2 / 5 & 2 & 2.15 & 3.30\\
 40 & 170 & 0 / 5 & 0 & 4.82 & 16.79\\\bottomrule
 \end{tabular}\\[2pt]
-{\footnotesize Tabla 7. Salida de \code{make ag} (\code{resultados/ag.csv}): semilla 2026, $m=\mathrm{round}(4.26\,n)$, 5 instancias por tamaño.}
+{\footnotesize Tabla 10. Salida de \code{make ag} (\code{resultados/ag.csv}): semilla 2026, $m=\mathrm{round}(4.26\,n)$, 5 instancias por tamaño.}
 \end{center}
 En las 25 instancias, todo $S$ pasó \code{verificador\_A} y nunca superó a $\alpha$.
 Toda vez que $|S|=m$, $h(S)$ pasó \code{verificador\_B}.
@@ -555,14 +713,14 @@ Pierde la garantía: si no llega a $m$, no sabe si lo que encontró es lo mejor.
 \textbf{Por qué no puede responder «no».}
 Que no encuentre una solución no quiere decir que no exista, sino que no la encontró con el parámetro de parada que se le puso.
 Si ese parámetro se aumenta, existe la posibilidad de que llegue, pero tampoco es una certeza.
-En la batería pasan los dos casos: una instancia de $n=5$ se quedó en 20 de 21 porque no había más ($\alpha=20$), y una de $n=20$ se quedó en 84 cuando sí había 85.
+En la batería pasan los dos casos: dos instancias de $n=5$ se quedaron en 20 de 21 porque no había más ($\alpha=20$), y una de $n=20$ se quedó en 84 cuando sí había 85.
 
 % ================================================================= REPRO
 \section*{Reproducibilidad}
 Versiones fijadas en \code{requirements.txt}: scipy 1.18.1, numpy 2.5.5, matplotlib 3.11.2, streamlit 1.67.0. Python 3.12.
 \begin{itemize}
 \item \code{make todo}: crea el entorno y corre baterías, trazas, AG y experimento.
-\item Por partes: \code{make pruebas}, \code{make trazas}, \code{make ag}, \code{make experimento}.
+\item Por partes: \code{make pruebas}, \code{make trazas}, \code{make ag}, \code{make experimento}, \code{make proporcion} (H2).
 Prueba rápida: \code{.venv/bin/python experimento.py --rapido}.
 \item \code{make app}: app interactiva en Streamlit (\url{http://localhost:8501}).
 \item \code{make demo}: corre \code{demo\_datos.py} y abre la demo \code{demo.html}.
@@ -576,20 +734,43 @@ Prueba rápida: \code{.venv/bin/python experimento.py --rapido}.
 §8.1, pág.~249 (problema de búsqueda y SAT), pág.~250 (3SAT), pág.~254 (programación lineal entera) y pág.~255 (Independent Set);
 §8.2, pág.~258 (clase NP), pág.~259 (reducción entre problemas de búsqueda con $f$ y $h$) y pág.~260 (composición de reducciones);
 §8.3, págs.~263--265 (3SAT $\to$ Independent Set).
-\item C.~Moore y S.~Mertens, \emph{The Nature of Computation}, §14.1.1 «First Light», figura 14.2 (umbral $\alpha_c\approx 4.267$ de 3-SAT aleatorio).
+\item C.~Moore y S.~Mertens, \emph{The Nature of Computation}, §14.1.1 «First Light», figura 14.2 (umbral $\alpha_c\approx 4.267$ de 3-SAT aleatorio), y §14.1.2, figura 14.3 (tiempo de DPLL cerca del umbral).
 \item D.~Riofrío, \emph{Proyecto Final: Ida y vuelta}, enunciado CMP-4007 (004-ProyectoFinal.pdf).
 \item Documentación de \code{scipy.optimize.milp}, scipy 1.18.1: códigos de estado y \code{mip\_node\_count}.
 \end{itemize}
 
 % ================================================================= IA
 \section*{Declaración de uso de IA}
-Se usó Claude Code (Anthropic), un agente de IA, en estas partes:
-\begin{itemize}
-\item \textbf{Código y presentación.} Implementó el código del repositorio, la app Streamlit, la demo HTML (que incluye resúmenes de las demostraciones) y el esqueleto de este informe.
-\item \textbf{Demostraciones e interpretaciones} (1.1, 1.3, 1.5, 2.1, 2.3, 2.4, 3.1 y Tabla 7). Claude Code explicó cada argumento. Julián lo explicó de vuelta con sus palabras. Claude Code señaló errores y huecos, armó el texto a partir de esas respuestas y completó algunos pasajes: en 1.5, el caso general de $x_v=\tfrac13$; en 3.1, la redacción de las dos direcciones; en 1.1 y 2.1, el detalle de los costos; en 2.4, las variables libres y los literales repetidos.
-\item \textbf{Hipótesis} (3.2). El detalle está en \code{HIPOTESIS.md}.
-\item \textbf{Comprobaciones.} Dos agentes de IA, sin acceso al repositorio, probaron los teoremas en casos pequeños con código propio. No encontraron fallos. Es evidencia, no demostración.
-\end{itemize}
-Los resultados de las tablas vienen de ejecutar el código del repositorio.
+Se usó Claude Code (Anthropic), un agente de IA.
+Con él se implementó el código del repositorio, la app Streamlit, la demo HTML y el esqueleto de este informe.
+
+\textbf{Demostraciones e interpretaciones} (1.1, 1.3, 1.5, 2.1, 2.3, 2.4, 3.1 y Tabla 10).
+Fue un trabajo guiado, pregunta por pregunta.
+\begin{enumerate}[label=\arabic*.]
+\item \emph{Explicación.} Al inicio Claude Code solo hacía preguntas; después explicaba primero cada argumento.
+\item \emph{De vuelta, con sus palabras.} Julián lo explicaba de nuevo por dictado.
+\item \emph{Correcciones.} Claude Code señalaba errores y huecos, por ejemplo un argumento circular en (2.3), y volvía a preguntar.
+\item \emph{Redacción.} Claude Code armó el texto final a partir de esas respuestas y completó algunos pasajes: en (1.1) y (2.1), el certificado, por qué es correcto y el detalle del costo; en (1.5), el caso general de $x_v=\tfrac13$; en (2.3), el paso a $m-1$; en (2.4), los literales repetidos y las variables libres; en (3.1), las dos direcciones; y en la Tabla 10, los números y la comparación con milp.
+\end{enumerate}
+
+\textbf{Conclusión y amenazas a la validez (3.4).}
+Claude Code mostró los datos medidos e hizo preguntas, sin dar antes la conclusión.
+Las respuestas las dictó Julián.
+Claude Code corrigió dos puntos (en $n=200$ no se pueden comparar los tiempos, y el sentido de la reducción), armó el texto y agregó números y matices.
+
+\textbf{Comprobaciones.}
+Dos agentes de IA, sin acceso al repositorio, probaron los teoremas en casos pequeños con código propio.
+No encontraron fallos. Es evidencia, no demostración.
+
+\textbf{Cómo construimos la hipótesis (3.2).}
+Fue un trabajo conjunto de los dos integrantes, con Claude Code como apoyo, antes de correr el experimento.
+\begin{enumerate}[label=\arabic*.]
+\item \emph{Preguntas guiadas.} Parte del razonamiento salió de una conversación en la que la IA explicó cómo trabaja \code{milp} (nodos, ramas y relajación) con un ejemplo de 3 cláusulas y un dibujo interactivo, y en cada paso hizo una pregunta.
+\item \emph{Nuestras deducciones.} Con las respuestas fuimos armando las razones: el grafo tiene más variables y más restricciones; con todo en $\tfrac12$ ningún camino puede decir «imposible» al empezar; en el directo las dos ramas avanzan parejo; y en el grafo, no elegir un vértice deja casi todo por decidir.
+\item \emph{Correcciones.} La IA señaló errores y contradicciones, por ejemplo confundir el tamaño $n$ con el número de variables del programa, y pidió las razones que faltaban.
+\item \emph{Redacción.} Claude Code ayudó a redactar el texto, incluidas H2 y H3, a partir del dictado y los pedidos de los integrantes, propuso el criterio de 3 de las 5 fórmulas y juntó todo en una sola versión.
+\end{enumerate}
+
+Todos los números del informe vienen de ejecutar el código del repositorio.
 
 \end{document}

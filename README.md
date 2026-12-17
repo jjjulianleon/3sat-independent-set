@@ -16,20 +16,20 @@ respuesta de vuelta. Reducción: Dasgupta, Papadimitriou y Vazirani, *Algorithms
 | `demo_datos.py` | Corre milp y escribe en `demo.html` los resultados que muestra |
 | `hito/` | Hito de control del 1 de diciembre |
 | `genetico.py` | Extra: algoritmo genético para A, regreso con h y comparación con el máximo exacto de milp (`make ag`) |
-| `informe/` | Esqueleto del informe final (`informe.tex` → `informe.pdf` con tectonic) |
+| `informe/` | Informe final (`informe.tex` → `informe.pdf` con tectonic) |
 | `experimento.py` | Parte 3: viaje por A frente a 3-SAT directo (`tres_sat.resolver_B_directo`) |
 | `HIPOTESIS.md` | Hipótesis (3.2), escrita y con commit antes de correr el experimento |
 
 ## Reproducir
 
 Un comando crea el entorno (Python 3.12, versiones fijadas en `requirements.txt`) y corre las
-baterías, las trazas y el experimento:
+baterías, las trazas, el algoritmo genético y los dos experimentos (tarda cerca de 40 minutos):
 
 ```bash
 make todo
 ```
 
-Por partes: `make pruebas`, `make trazas`, `make experimento`. Prueba rápida del experimento:
+Por partes: `make pruebas`, `make trazas`, `make ag`, `make experimento`. Prueba rápida del experimento:
 `.venv/bin/python experimento.py --rapido`. Hipótesis H2 (n = 60, varias proporciones m/n): `make proporcion`.
 
 ## App interactiva

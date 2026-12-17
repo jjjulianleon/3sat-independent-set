@@ -1,7 +1,7 @@
 PY = .venv/bin/python
 
 # Un comando para reproducir todo: make todo
-todo: pruebas trazas ag experimento
+todo: pruebas trazas ag experimento proporcion
 
 .venv:
 	python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
