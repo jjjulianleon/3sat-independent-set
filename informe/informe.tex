@@ -240,7 +240,36 @@ Certificado: una asignación $a$ de valores a $x_1,\dots,x_n$.
 Verificador: \code{verificador\_B(F, n, a)} en \code{tres\_sat.py}, sin solver.
 Costo declarado en el código: $O(n+m)$.
 
-\pendiente{Demostrar que B $\in$ NP: certificado, qué comprueba el verificador, por qué es correcto y su costo justificado en función de $n$ y $m$.}
+\textbf{Demostración de B $\in$ NP.}
+Igual que en (1.1): si me dan una asignación, tengo que poder comprobar en tiempo polinomial si satisface la fórmula.
+
+\emph{Certificado.}
+Es la asignación: un V o F para cada variable.
+Son $n$ valores, así que su largo es polinomial en el tamaño de la fórmula.
+
+\emph{Qué reviso.}
+\begin{enumerate}[label=\arabic*.]
+\item Que haya un valor para cada una de las $n$ variables.
+\item En cada cláusula, que al menos uno de sus literales sea verdadero.
+\end{enumerate}
+
+\emph{Ejemplo.}
+Sean $C_1=(x_1\lor\Nx_2\lor x_3)$ y $C_2=(\Nx_1\lor x_2\lor x_3)$, con $x_1=$ V, $x_2=$ F, $x_3=$ F.
+En $C_1$ se cumplen los dos primeros literales.
+En $C_2$ no se cumple ninguno, así que esta asignación no es un certificado.
+
+\emph{Por qué es correcto.}
+Si hay al menos un literal verdadero, la cláusula ya es verdadera.
+La fórmula se satisface cuando todas sus cláusulas son verdaderas, que es justo lo que reviso.
+
+\emph{Costo.}
+Leer la asignación son $n$ valores.
+Revisar las cláusulas son a lo sumo 3 literales en cada una de las $m$, es decir, $3m$.
+En el peor caso son
+\[
+\Theta(n+m)
+\]
+pasos, lineal en el tamaño de la fórmula y por lo tanto polinomial. \hfill$\qed$
 
 \subsection*{(2.2) La traducción $f$}
 Construcción de DPV §8.3, pág.~264, implementada en \code{reduccion.f}:
