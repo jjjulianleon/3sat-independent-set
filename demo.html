@@ -129,6 +129,11 @@ footer{flex:none;display:flex;align-items:center;gap:10px;padding:10px 24px 14px
 #count{flex:1;text-align:center;font:500 15px var(--mono);color:var(--mut)}
 #notes{position:fixed;left:16px;right:16px;bottom:84px;background:var(--ink);color:#fff;padding:18px 22px;border-radius:16px;font-size:21px;box-shadow:0 12px 30px rgba(27,31,59,.35);margin:0}
 #notes[hidden]{display:none}
+body.guiada #notes{position:relative;inset:auto;order:1;flex:none;margin:0 24px;min-height:86px;box-sizing:border-box;padding:7px 18px 10px;font-size:17px;line-height:1.35;box-shadow:none;overflow:hidden}
+body.guiada footer{order:2}
+body.guiada #eyebrow,body.guiada #simple{display:none}
+#notes .barra{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#7FE3EA;transform-origin:left;animation:barra linear both}
+@keyframes barra{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #notes b{color:#7FE3EA}
 
 svg text{font-family:var(--body);font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -242,6 +247,7 @@ body.replay #stage *{transition:none!important;animation:none!important}
  <button id="prev" aria-label="Anterior">←<span class="lg"> Anterior</span></button>
  <button id="reset" aria-label="Reiniciar escena">↺<span class="lg"> Reiniciar escena</span></button>
  <span id="count"></span>
+ <button id="guia" hidden></button>
  <button id="modo" hidden></button>
  <button id="notesBtn" aria-label="Notas del presentador">Notas<span class="lg"> (N)</span></button>
  <button id="next" class="pri">Siguiente →</button>
@@ -449,9 +455,9 @@ let SC=[
 {name:"Portada",simple:"Cambiamos un problema difícil por otro, una máquina resuelve el segundo y traducimos la respuesta de vuelta.",corto:[[0],[1,2],[4]],at:["X","FX","MILP","S","HS","OK","NO"],tok:"X",ref:"Proyecto Final · Par 1",idea:"Ida y vuelta: 3-SAT → Independent Set",
  note:"Nuestro par es el 1. No resolvemos 3-SAT directamente: lo traducimos a Independent Set, lo resolvemos con un programa entero en milp y traemos la respuesta de vuelta con h. El verificador de 3-SAT comprueba lo que regresa.",
   guion:[
-  ["Julián","Hola. Somos Julián León y María Emilia Granda. Nuestro par es 3-SAT e Independent Set. Queremos resolver una fórmula de 3-SAT, pero no directamente: con f la convertimos en un grafo, y un programa entero resuelve ese grafo."],
-  ["Julián","Si el solver encuentra una solución S, h la trae de vuelta y nuestro verificador la revisa. Si el solver dice infactible, la fórmula es «no»."],
-  ["Julián","Nuestra tesis tiene dos partes. La primera: el viaje es correcto, y lo demostramos. La segunda: el desvío sale caro. Para resolver una fórmula grande, conviene ir directo."]],
+  ["María Emilia", "Hola. Somos María Emilia Granda y Julián León. Nuestro par es 3-SAT e Independent Set. Queremos resolver una fórmula de 3-SAT, pero no directamente: con f la convertimos en un grafo, y un programa entero resuelve ese grafo."],
+  ["María Emilia", "Si el solver encuentra una solución S, h la trae de vuelta y nuestro verificador la revisa. Si el solver dice infactible, la fórmula es «no»."],
+  ["María Emilia", "Nuestra tesis tiene dos partes. La primera: el viaje es correcto, y lo demostramos. La segunda: el desvío sale caro. Para resolver una fórmula grande, conviene ir directo."]],
  steps:[
  (c,a)=>{defs();vb("5 28 596 372");c.quien=()=>H(`<p class="tagline"><b>Julián León · María Emilia Granda</b>CMP-4007 Algoritmos Avanzados</p>`,"",a);c.quien();
   c.p=E("g",{class:a?"in":""},svg);
@@ -473,9 +479,9 @@ let SC=[
 {name:"Los problemas",simple:"En uno hay que cumplir todas las cláusulas. En el otro, elegir puntos que no estén unidos.",corto:[[0],[1,2],[3]],at:["X","FX"],tok:"X",ref:"Los dos problemas",idea:"B = 3-SAT y A = Independent Set",
  note:"Los dos son problemas de decisión: la respuesta es sí o no. En 3-SAT cada cláusula tiene exactamente tres literales de variables distintas. En Independent Set buscamos k vértices sin aristas entre ellos.",
   guion:[
-  ["Julián","Empecemos por los dos problemas. En 3-SAT damos verdadero o falso a cada variable. Cada cláusula necesita al menos un literal verdadero. Este ejemplo tiene tres variables y tres cláusulas."],
-  ["Julián","En Independent Set hay que escoger al menos k vértices, sin que una arista una a dos de ellos. Aquí, uno, tres y cinco cumplen con k igual a tres."],
-  ["Julián","Los dos problemas están en NP: si alguien nos da una respuesta, la revisamos rápido."]],
+  ["María Emilia", "Empecemos por los dos problemas. En 3-SAT damos verdadero o falso a cada variable. Cada cláusula necesita al menos un literal verdadero. Este ejemplo tiene tres variables y tres cláusulas."],
+  ["María Emilia", "En Independent Set hay que escoger al menos k vértices, sin que una arista una a dos de ellos. Aquí, uno, tres y cinco cumplen con k igual a tres."],
+  ["María Emilia", "Los dos problemas están en NP: si alguien nos da una respuesta, la revisamos rápido."]],
  steps:[
  (c,a)=>{vb("60 20 480 345");const g=E("g",{class:a?"in":""},svg);SI.F.forEach((cl,j)=>T(g,300,50+j*42,`C${j+1} = (${cl.map(lit).join(" ∨ ")})`,24,"cl"));
   H(`<b>B = 3-SAT.</b> Una fórmula con m cláusulas. Cada cláusula tiene exactamente 3 literales de variables distintas.<br>¿Hay una asignación que la satisfaga?`,"box sm b",a);
@@ -501,10 +507,10 @@ let SC=[
 {name:"Programa de A",simple:"Cada vértice es un interruptor: 1 si lo elijo, 0 si no. Las reglas se escriben como desigualdades.",corto:[[0],[1,2],[3,4],[5]],at:["FX","MILP"],tok:"MILP",ref:"1.2",idea:"El programa entero de Independent Set",
  note:"Una variable 0/1 por vértice. Por cada arista, a lo sumo uno de sus extremos. Y al menos k en total. No hay objetivo: solo factibilidad. Son N variables y |E| + 1 restricciones.",
   guion:[
-  ["Julián","¿Cómo resolvemos el grafo? Cada vértice es un interruptor: uno si lo elegimos, cero si no."],
-  ["Julián","Por cada arista, la suma de sus dos extremos es máximo uno: no pueden entrar los dos. Y la suma de todos tiene que llegar a k."],
-  ["Julián","Son N variables y una restricción por arista, más una. Es un tamaño polinomial. La respuesta se lee fácil: S son los vértices que valen uno."],
-  ["Julián","Pero al solver no le creemos. Con estado cero, redondeamos y verificamos nosotros. Estado dos es un «no». Cualquier otro, como el límite de tiempo, queda indeterminado."]],
+  ["María Emilia", "¿Cómo resolvemos el grafo? Cada vértice es un interruptor: uno si lo escogemos, cero si no."],
+  ["María Emilia", "Por cada arista, la suma de sus dos extremos es máximo uno: no pueden entrar los dos. Y la suma de todos tiene que llegar a k."],
+  ["María Emilia", "Son N variables y una restricción por arista, más una. Es un tamaño polinomial. La respuesta se lee fácil: S son los vértices que valen uno."],
+  ["María Emilia", "Pero al solver no le creemos. Con estado cero, redondeamos y verificamos nosotros. Estado dos es un «no». Cualquier otro, como el límite de tiempo, queda indeterminado."]],
  steps:[
  (c,a)=>{c.g=p5(a);c.g.V.forEach((_,i)=>c.g.mark(i,"x"+sub(i+1),-48,18));
   say("Una variable por vértice: x<sub>v</sub> ∈ {0, 1}.<br>x<sub>v</sub> = 1 significa «v está en S».",a)},
@@ -521,8 +527,8 @@ let SC=[
 {name:"Teorema 1.3",simple:"El programa no pierde ni inventa respuestas: sus soluciones son justo los conjuntos que buscamos.",corto:[[0],[1,2]],at:["FX","MILP"],tok:"MILP",ref:"1.3",full:true,idea:"Certificados de A = soluciones enteras factibles",
  note:"Las dos direcciones del teorema de la formulación. De un certificado sale una solución entera, y de una solución entera sale un certificado. La lectura es S = {v : x_v = 1}.",
   guion:[
-  ["Julián","¿Por qué ese programa es correcto? Si tengo un conjunto independiente, pongo uno en sus vértices. Ninguna arista suma dos y el total llega a k."],
-  ["Julián","Al revés, si tengo una solución entera, escojo los vértices con uno. No hay dos unidos y son al menos k. Entonces el programa encuentra justo lo que buscamos. Ahora María Emilia explica la traducción."]],
+  ["María Emilia", "¿Por qué ese programa es correcto? Si tengo un conjunto independiente, pongo uno en sus vértices. Ninguna arista suma dos y el total llega a k."],
+  ["María Emilia", "Al revés, si tengo una solución entera, escojo los vértices con uno. No hay dos unidos y son al menos k. Entonces el programa encuentra justo lo que buscamos. Ahora Julián explica la traducción."]],
  steps:[
  (c,a)=>H(`<span class="mk">⇒</span><div><b>De certificado a solución.</b> Sea S independiente con |S| ≥ k.<br>Pongo x<sub>v</sub> = 1 si v ∈ S, y 0 si no.<br>Cada arista tiene a lo sumo un extremo en S, así que: x<sub>u</sub> + x<sub>v</sub> ≤ 1.<br>Y además: Σ x<sub>v</sub> = |S| ≥ k.</div>`,"row",a),
  (c,a)=>H(`<span class="mk">⇐</span><div><b>De solución a certificado.</b> Sea x entera y factible.<br>Tomo S = {v : x<sub>v</sub> = 1}.<br>Por cada arista, x<sub>u</sub> + x<sub>v</sub> ≤ 1: no están los dos en S.<br>Y además: |S| = Σ x<sub>v</sub> ≥ k.</div>`,"row",a),
@@ -533,10 +539,10 @@ let SC=[
 {name:"Traducción f",simple:"El grafo pone las reglas: un literal por cláusula, y ninguna contradicción.",corto:[[0],[1],[2],[3,4]],at:["X","FX"],tok:"FX",ref:"2.2",key:true,idea:"f: un triángulo por cláusula y aristas entre opuestos",
  note:"f crea un vértice por cada aparición de literal, une los tres de cada cláusula en un triángulo, une cada x_i con cada ¬x_i y pone k = m. El grafo tiene 3m vértices y O(m²) aristas.",
   guion:[
-  ["María Emilia","Volvamos a la fórmula. La traducción f crea un vértice por cada literal de cada cláusula. Con tres cláusulas, son nueve vértices."],
-  ["María Emilia","Los tres literales de una cláusula forman un triángulo. Así solo se puede escoger uno."],
-  ["María Emilia","Y unimos cada variable con su negación. Así no se escogen las dos a la vez."],
-  ["María Emilia","Pedimos k igual a m: un vértice por cláusula. Escogerlo es decir qué literal la hace verdadera. El grafo tiene tres m vértices y, como mucho, del orden de m cuadrado aristas: f es polinomial."]],
+  ["Julián", "La traducción f convierte la fórmula en un grafo. Primero, dibujamos un vértice por cada literal. Son tres cláusulas con tres literales cada una: nueve vértices."],
+  ["Julián", "Unimos los tres vértices de cada cláusula en un triángulo. Así, de cada triángulo se escoge máximo uno."],
+  ["Julián", "También unimos cada variable con su negación, con las líneas punteadas. Así no se escogen las dos a la vez."],
+  ["Julián", "Por último pedimos k igual a m: un vértice por cláusula, que dice qué literal la hace verdadera. Hay tres m vértices y, como máximo, una arista por pareja: del orden de m cuadrado. Entonces f es polinomial."]],
  steps:[
  (c,a)=>{c.g=FG(SI.F,{a});c.g.allV("hide");c.g.allE("hide");say(`x = ${fmtF(SI.F)}`,a);
   seq(a,[...c.g.lab.keys()],140,i=>c.g.vc(i,"hide",false));say(`Un vértice por cada literal de cada cláusula: 3m = <b>${c.g.N}</b> vértices.`,a)},
@@ -549,9 +555,9 @@ let SC=[
 {name:"Ida ⇒",simple:"Si la fórmula tiene solución, el grafo también tiene la suya.",corto:[[0,1],[2],[3,4,5]],at:["X","FX"],tok:"FX",ref:"2.3 · dirección ⇒",key:true,idea:"Ida: si x se satisface, f(x) tiene un independiente de tamaño m",
  note:"Tomo una asignación que satisface x. En cada cláusula elijo un literal verdadero. Quedan m vértices en triángulos distintos y sin opuestos, porque los dos serían verdaderos.",
   guion:[
-  ["María Emilia","Primera dirección: si la fórmula tiene solución, el grafo también. Tomo una asignación que funciona. Los literales verdaderos tienen borde verde."],
-  ["María Emilia","En cada cláusula escojo un literal verdadero. Siempre hay uno, porque la asignación las cumple todas."],
-  ["María Emilia","Quedan en triángulos distintos. Y no hay opuestos, porque no pueden ser verdaderos los dos. Entonces es un conjunto independiente de tamaño m."]],
+  ["Julián", "¿La traducción es correcta? Primero la ida: si la fórmula tiene solución, el grafo también. Partimos de una asignación que cumple la fórmula. En verde están los literales verdaderos."],
+  ["Julián", "De cada cláusula escojo un solo literal verdadero. Siempre encuentro uno: la asignación cumple cada cláusula, y para cumplirse, una cláusula necesita al menos un literal verdadero."],
+  ["Julián", "Ninguna arista une a dos de los escogidos. Las de triángulo no, porque escogí uno por cláusula. Las punteadas tampoco, porque una variable y su negación no pueden ser verdaderas a la vez. Entonces es un conjunto independiente de tamaño m."]],
  steps:[
  (c,a)=>{c.g=FG(SI.F,{a});c.as=[false,false,true,true];say(`x se satisface, por ejemplo con ${asig(c.as,3)}.`,a)},
  (c,a)=>{c.g.lab.forEach((l,i)=>valor(c.as,l)&&c.g.vc(i,"tru"));say("Marco los literales verdaderos.",a)},
@@ -564,11 +570,11 @@ let SC=[
 {name:"Vuelta ⇐ y h",simple:"Si el grafo tiene solución, la fórmula también, y h dice cuál es.",corto:[[0],[1],[2],[3],[4,5]],at:["MILP","S","HS","OK"],tok:"HS",ref:"2.3 · dirección ⇐ · 2.4",key:true,idea:"Vuelta: de cualquier S de milp sale una asignación",
  note:"Este S lo devolvió milp de verdad. Cada triángulo admite a lo sumo uno de S y hay m triángulos, así que S tiene exactamente uno por cláusula. No puede tener x_i y ¬x_i. Entonces h da una asignación que satisface todas las cláusulas.",
   guion:[
-  ["María Emilia","Ahora el regreso. Esta S la devolvió el solver. No la escogimos nosotros, así que h tiene que funcionar con cualquiera."],
-  ["María Emilia","En cada triángulo cabe máximo un vértice de S. Hay m triángulos y S tiene al menos m vértices. Entonces hay exactamente uno por cláusula."],
-  ["María Emilia","Además, S no puede tener una variable y su negación, porque las une una arista."],
-  ["María Emilia","Entonces h solo lee: si S tiene la variable, es verdadera; si tiene su negación, es falsa. Las que S no toca quedan en falso."],
-  ["María Emilia","Cada cláusula ya tiene un literal verdadero, y el verificador lo confirma. Solo usamos que S es independiente y tiene al menos m vértices. Por eso h sirve para toda S."]],
+  ["Julián", "Ahora la vuelta: si el grafo tiene solución, la fórmula también. Estos tres vértices son S, el conjunto independiente que encontró el solver. Como no sabemos cuál va a devolver, la demostración tiene que servir para cualquiera."],
+  ["Julián", "En cada triángulo cabe máximo un vértice de S. Hay m triángulos y S tiene al menos m vértices. Entonces ninguno queda vacío: hay exactamente uno por cláusula."],
+  ["Julián", "Además, S no puede tener una variable y su negación, porque una arista las une."],
+  ["Julián", "Ahora h convierte a S en una asignación. Si S tiene la variable, le pone verdadero. Si tiene su negación, falso. Si no aparece, también falso, porque ahí cualquier valor sirve."],
+  ["Julián", "Cada cláusula tiene un literal verdadero, y el verificador lo confirma. Solo usamos dos datos: S es independiente y tiene al menos m vértices. Por eso h funciona con cualquier solución."]],
  steps:[
  (c,a)=>{c.g=FG(SI.F,{a});seq(a,SI.S,250,v=>c.g.vc(v,"sel"));
   say(`milp (scipy ${D.scipy}) devolvió <b>status ${SI.status}</b> y S = ${litS(c.g,SI.S)}.`,a)},
@@ -601,9 +607,9 @@ let SC=[
 {name:"Caso NO",simple:"Cuando no hay solución, el programa entero lo detecta. Si se permiten medios valores, ya no.",corto:[[0,1],[2],[4,5]],at:["X","FX","MILP","NO"],tok:"NO",ref:"2.6 · 1.5",key:true,idea:"Caso «no»: milp dice infactible, pero la relajación no",
  note:"Las ocho cláusulas posibles sobre tres variables: cada asignación viola exactamente una. milp devuelve status 2, así que x es «no». Pero la relajación lineal sí es factible: la programación lineal sola no decide 3-SAT.",
   guion:[
-  ["María Emilia","¿Y cuando la respuesta es «no»? Estas son las ocho cláusulas posibles con tres variables. Cada asignación hace fallar una."],
-  ["María Emilia","El solver da estado dos: infactible. Si la fórmula tuviera solución, el grafo también la tendría. Entonces la fórmula es «no»."],
-  ["María Emilia","Y la programación lineal sola no alcanza. Con un medio en cada vértice cumple todas las reglas, pero no existen medios vértices. Por eso usamos programación entera. Ahora Julián muestra si vale la pena el desvío."]],
+  ["Julián", "Ahora un caso donde la respuesta es «no». Esta fórmula tiene las ocho cláusulas posibles con tres variables. Hay ocho asignaciones, y con cada una falla una cláusula. Entonces la fórmula no tiene solución."],
+  ["Julián", "El solver responde estado dos: el grafo no tiene solución. Entonces la fórmula tampoco. Si la tuviera, por la ida, el grafo también tendría."],
+  ["Julián", "¿Por qué programación entera y no lineal? Porque la lineal acepta medios vértices: con un medio en cada uno se cumplen todas las reglas. Diría «sí» a una fórmula que es «no»."]],
  steps:[
  (c,a)=>{c.g=FG(NO.F,{a});say(`x = las ${NO.F.length} cláusulas posibles sobre x₁, x₂, x₃.`,a)},
  (c,a)=>{const rows=todas(NO.n).map(as=>{const R=verB(NO.F,as),j=R.cl.findIndex(v=>!v);return `<tr><td>${[1,2,3].map(i=>as[i]?"V":"F").join(" ")}</td><td class="${j<0?"":"bad"}">${j<0?"ninguna":"C"+(j+1)+" = "+fmtF([NO.F[j]])}</td></tr>`});
@@ -629,11 +635,11 @@ let SC=[
 {name:"Experimento",simple:"¿Conviene pasar por el grafo o ir directo? Se mide con las mismas fórmulas.",corto:[[0],[2],[3],[4],[5]],at:["X","FX","MILP"],tok:"MILP",ref:"3.1 – 3.4",full:true,idea:"Parte 3: ¿vale la pena el desvío?",
  note:"Comparamos el viaje por Independent Set con 3-SAT directo. La hipótesis se guardó con commit antes de medir. Primero decimos qué predijimos y por qué; después mostramos qué salió.",
   guion:[
-  ["Julián","El viaje funciona. Pero, ¿vale la pena? El otro camino es directo: escribir la fórmula como programa entero, sin pasar por el grafo. Con cien variables, el directo usa cien; el grafo, mil doscientas setenta y ocho."],
-  ["Julián","Antes de medir escribimos nuestra hipótesis: el directo será más rápido en todos los tamaños y llegará más lejos. Por tres razones: el grafo es más grande, sus ramas dejan mucho por decidir y tiene soluciones repetidas."],
-  ["Julián","Esto salió. Cada línea hacia arriba es diez veces más tiempo. Con veinte variables, el grafo tarda unas ciento ochenta veces más. Con ochenta, unas seis mil."],
-  ["Julián","¿Hasta dónde llegan en sesenta segundos? Cada punto es una fórmula resuelta. El directo llega a ciento cincuenta variables y el grafo a ochenta. En doscientos los dos tocan el límite: ahí no hay ganador en tiempo. Ahora María Emilia cuenta en qué acertamos."],
-  ["María Emilia","También preguntamos qué fórmulas son las más difíciles. Esperábamos un pico cerca de cuatro punto veintiséis cláusulas por variable. Se cumplió en parte: ahí se vuelve difícil, pero después el directo ya no baja."]],
+  ["Julián", "El viaje funciona, pero ¿conviene? Lo comparamos con el camino directo: la fórmula como programa entero, sin construir el grafo. Si la fórmula tiene cien variables, el programa directo usa cien. El del grafo usa mil doscientas setenta y ocho."],
+  ["Julián", "Antes de medir escribimos la hipótesis: el directo será más rápido en todos los tamaños y llegará más lejos. Por tres razones. El programa del grafo es mucho más grande. Si el solver descarta un vértice, casi no avanza. Y una misma asignación sale de muchos conjuntos S, así que repite trabajo."],
+  ["Julián", "Estos son los tiempos. La línea verde es el grafo y la morada, el directo; más arriba es más lento. Con veinte variables, el grafo tarda unas ciento ochenta veces más. Con ochenta, unas seis mil veces más."],
+  ["Julián", "¿Hasta dónde llega cada uno en sesenta segundos? Probamos cinco fórmulas por tamaño; cada punto lleno es una resuelta. El directo resuelve la mayoría hasta ciento cincuenta variables; el grafo, hasta ochenta. Con doscientas los dos llegan al límite: ahí no sabemos cuál es más rápido."],
+  ["Julián", "¿Qué fórmulas son más difíciles? Esperábamos que fueran las de unas cuatro punto veintiséis cláusulas por variable. Se cumplió en parte: con menos cláusulas es más fácil, pero con más, el tiempo del directo ya no baja. Ahora María Emilia compara la hipótesis con los resultados."]],
  steps:[
  (c,a)=>{H(`<b>Directo (3.1):</b> y<sub>i</sub> ∈ {0, 1} por variable y, por cláusula, Σ (literales verdaderos) ≥ 1.<br>n variables y m restricciones.`,"box sm",a);
   H(`<b>Por el grafo:</b> 3m variables y |E| + 1 restricciones.`,"box sm",a);
@@ -663,7 +669,7 @@ let SC=[
 {name:"¿Acertamos?",simple:"Comparamos lo que escribimos antes de medir con lo que salió.",corto:[[0,1]],at:["X","FX","MILP"],tok:"MILP",ref:"3.4",full:true,idea:"Qué predijimos y qué salió",
  note:"Tabla 9 del informe. Lo principal se cumplió. H2 se cumplió solo en parte. El directo resolvió todas hasta n = 150, más de lo que esperábamos (creíamos que fallaría en 100–150). H3 se cumple en las medianas; por el grafo solo se puede comparar en n = 20 y 40.",
  guion:[
-  ["María Emilia","En resumen: el directo ganó en seis de siete tamaños; el séptimo no se puede comparar. Llegó más lejos, incluso más de lo que esperábamos. El pico se cumplió en parte. Y un «no» costó más que un «sí» en las medianas que pudimos comparar."]],
+  ["María Emilia", "En resumen: el directo ganó en seis de siete tamaños; el séptimo no se puede comparar. Llegó más lejos, incluso más de lo que esperábamos. El pico se cumplió en parte. Y un «no» costó más que un «sí» en las medianas que pudimos comparar."]],
  steps:[
  (c,a)=>{if(!XP)return;const f=(m,cl,p,s)=>H(`<span class="mk">${m}</span><div>${p}<small>${s}</small></div>`,"row "+cl,a);
   f("≈","par","El directo es más rápido en todos los tamaños.",`<b>En ${XP.gana} de ${XP.ns.length}.</b> En n = ${XP.tope.join(", ")} los dos llegan al límite: no se puede comparar.`);
@@ -712,7 +718,7 @@ let SC=[
 {name:"Límites",simple:"Medimos en unas condiciones. Con otras, los números cambian.",corto:[[0]],at:["X","FX","MILP"],tok:"MILP",ref:"3.4 · amenazas a la validez",full:true,idea:"¿Qué tan firme es este resultado?",
  note:"Las cuatro amenazas a la validez del informe: generador, pocas fórmulas, otra máquina y otro solver. La conclusión vale para fórmulas al azar con esa proporción, no para cualquier fórmula.",
  guion:[
-  ["María Emilia","¿Qué tan firme es esto? Vale para fórmulas al azar, cerca del punto difícil. Son solo cinco por tamaño, y otras cinco cambian mucho: con sesenta variables, el grafo pasó de diez a cincuenta y dos segundos. Otra máquina cambiaría los tiempos; creemos que no el ganador. Con otro solver no lo podemos asegurar."]],
+  ["María Emilia", "¿Qué tan firme es esto? Vale para fórmulas al azar, cerca del punto difícil. Son solo cinco por tamaño, y otras cinco cambian mucho: con sesenta variables, el grafo pasó de diez a cincuenta y dos segundos. Otra máquina cambiaría los tiempos; creemos que no el ganador. Con otro solver no lo podemos asegurar."]],
  steps:[
  (c,a)=>{if(!XP||!D.experimento.proporcion)return;const t1=XP.de("via_A").find(r=>r.n===60).t,p=D.experimento.proporcion.find(r=>r.camino==="via_A"&&r.m===256).t,k=(t,s)=>`<div class="card"><b class="t">${t}</b>${s}</div>`;
   H(`<div class="duo">${k("El generador","Fórmulas al azar con m/n = 4.26, cerca del umbral: no son fáciles. La conclusión no vale para cualquier fórmula.")}${k("Solo 5 fórmulas por punto",`Con n = 60, en dos corridas, el grafo tardó <b>${t1.toFixed(2)} s</b> y <b>${p.toFixed(2)} s</b>. El directo ganó en las dos.`)}${k("Otra máquina","Cambian los tiempos. Creemos que no cambia el ganador: la diferencia es muy grande.")}${k("Otro solver","Solo medimos con HiGHS. No podemos asegurar lo mismo con otro.")}</div>`,"",a)}
@@ -721,9 +727,9 @@ let SC=[
 {name:"Conclusión",simple:"El viaje es correcto. Para resolver una fórmula grande, no es el camino más corto.",corto:[[0],[1],[2]],at:["X","FX","MILP","S","HS","OK","NO"],tok:"OK",ref:"3.4 · cierre",full:true,idea:"Conclusión: el viaje funciona, pero conviene ir directo",
  note:"La hipótesis se cumplió en lo principal. El desvío muestra que Independent Set es al menos tan difícil como 3-SAT (DPV §8.2, pág. 260). Reducción: DPV §8.3, págs. 263–265.",
  guion:[
-  ["María Emilia","Volvamos a la tesis. Para resolver una fórmula grande conviene el camino directo: fue más rápido en seis de siete tamaños y llegó más lejos."],
-  ["Julián","Pero el desvío enseña algo: Independent Set es al menos tan difícil como 3-SAT. Con un algoritmo rápido para Independent Set, f y h nos darían uno para 3-SAT."],
-  ["Julián","Ese es el viaje completo: f, programa entero y h. Gracias. Ahora lo corremos en vivo con la fórmula que nos den."]],
+  ["María Emilia", "Volvamos a la tesis. Para resolver una fórmula grande conviene el camino directo: fue más rápido en seis de siete tamaños y llegó más lejos."],
+  ["María Emilia", "Pero el desvío enseña algo: Independent Set es al menos tan difícil como 3-SAT. Con un algoritmo rápido para Independent Set, f y h nos darían uno para 3-SAT."],
+  ["María Emilia", "Ese es el viaje completo: f, programa entero y h. Gracias. Ahora lo corremos en vivo con la fórmula que nos den."]],
  steps:[
  (c,a)=>XP&&H(`<b>Para una fórmula grande, conviene el camino directo.</b><br>Fue más rápido en ${XP.gana} de ${XP.ns.length} tamaños y llegó hasta n = ${XP.llega.directo}; el grafo, hasta n = ${XP.llega.via_A}.`,"box b",a),
  (c,a)=>{H("<b>El desvío muestra que Independent Set es al menos tan difícil como 3-SAT.</b>","box a",a);
@@ -872,7 +878,7 @@ const prog=$("#prog"),notes=$("#notes");
 function chips(){prog.innerHTML="";SC.forEach((sc,i)=>{const b=document.createElement("button");b.className="chip";b.innerHTML=`<span class="fill"></span><span style="position:relative">${sc.name}</span>`;b.onclick=()=>go(i,0,true);prog.appendChild(b)});
  $("#modo").hidden=!!VIAJE;$("#modo").textContent=corta?"Ver completa (C)":"Ver corta (C)"}
 // cambia de versión sin perder el lugar: misma escena y mismo paso (o la escena anterior más cercana)
-function cambiarModo(){if(VIAJE)return;
+function cambiarModo(){if(VIAJE)return;guiar(false);
  const sc=COMPLETA.find(x=>x.name===SC[S].name),paso=corta?sc.corto[ST].at(-1):ST;
  corta=!corta;SC=corta?CORTA:COMPLETA;chips();
  if(!corta)return go(COMPLETA.indexOf(sc),paso,false);
@@ -902,11 +908,23 @@ function go(s,step,a){
  // notas: en la corta, quién habla y qué dice en este clic; en la completa, además, el resumen de la escena
  const gi=!sc.guion?-1:corta?step:sc.corto.findIndex(g=>g.at(-1)>=step),gu=sc.guion?.[gi];
  notes.innerHTML=gu?`<b>${gu[0]} · unos ${segs(gu[1])} s.</b> ${gu[1]}${corta?"":`<br><b>Escena.</b> ${sc.note}`}`:`<b>${sc.name}.</b> ${sc.note}`;
+ clearTimeout(reloj);side.style.zoom=1;
+ if(guiada)for(let z=1;side.scrollHeight>side.clientHeight+2&&z>.75;)side.style.zoom=z-=.03; // el texto de abajo quita espacio: se encoge lo justo
+ if(guiada&&gu){const t=segs(gu[1]);notes.insertAdjacentHTML("beforeend",`<i class="barra" style="animation-duration:${t}s"></i>`);
+  reloj=setTimeout(()=>$("#next").disabled?guiar(false):next(),t*1000)}
  try{history.replaceState(null,"",(corta||VIAJE?"#":"#t")+s+"."+step)}catch(e){}
 }
 function next(){const n=SC[S].steps.length;if(ST<n-1)go(S,ST+1,true);else if(S<SC.length-1)go(S+1,0,true)}
 function prev(){if(ST>0)go(S,ST-1,false);else if(S>0)go(S-1,SC[S-1].steps.length-1,false)}
 $("#next").onclick=next;$("#prev").onclick=prev;$("#reset").onclick=()=>go(S,0,true);
+// modo guiado: avanza solo por la versión corta; cada paso dura lo que toma decir su texto, que sale abajo
+let guiada=false,reloj=0;
+function guiar(on){
+ if(on&&!corta)cambiarModo();
+ guiada=on;clearTimeout(reloj);document.body.classList.toggle("guiada",on);notes.hidden=!on;
+ $("#guia").innerHTML=on?'⏸ Pausar<span class="lg"> (G)</span>':'▶ Guiada<span class="lg"> (G)</span>';
+ if(on){const fin=$("#next").disabled;go(fin?0:S,fin?0:ST,true)}else{side.style.zoom=1;notes.querySelector(".barra")?.remove()}}
+$("#guia").hidden=!!VIAJE;$("#guia").onclick=()=>guiar(!guiada);guiar(false);
 const toggleNotes=()=>notes.hidden=!notes.hidden;
 $("#notesBtn").onclick=toggleNotes;
 addEventListener("keydown",e=>{
@@ -915,6 +933,7 @@ addEventListener("keydown",e=>{
  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev()}
  else if(e.key==="n"||e.key==="N")toggleNotes();
  else if(e.key==="c"||e.key==="C")cambiarModo();
+ else if((e.key==="g"||e.key==="G")&&!VIAJE)guiar(!guiada);
 });
 $("#modo").onclick=cambiarModo;chips();
 // al cambiar el tamaño de la ventana o cargar las fuentes, se vuelve a medir qué texto cabe
