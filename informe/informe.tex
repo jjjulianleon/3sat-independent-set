@@ -459,8 +459,14 @@ El camino por A usa $3m$ variables y $|E|+1=O(m^2)$ restricciones.
 
 \textbf{Lectura.} $x_i = $ V si y solo si $\operatorname{round}(y_i)=1$. La asignación pasa por \code{verificador\_B}.
 
-\pendiente{Argumentar brevemente que la formulación directa es correcta:
-de cada asignación que satisface $x$ sale una solución entera factible, y de cada solución entera factible sale una asignación que satisface $x$.}
+\textbf{Por qué es correcta.}
+Un literal $x_i$ aporta $y_i$ y un literal $\Nx_i$ aporta $1-y_i$: 1 si es verdadero y 0 si es falso.
+Entonces la suma de cada cláusula cuenta cuántos de sus literales son verdaderos.
+Pedir que sea al menos 1 es lo mismo que pedir que la cláusula se cumpla, porque quiere decir que hay al menos un literal que la satisface.
+\begin{itemize}
+\item \emph{De asignación a solución.} Si la asignación satisface $x$, cada cláusula tiene al menos un literal verdadero. Entonces cada suma es $\ge 1$ y el vector $y$ es entero y factible.
+\item \emph{De solución a asignación.} Si $y$ es entero y factible, cada suma es $\ge 1$. Entonces cada cláusula tiene al menos un literal verdadero y la asignación satisface $x$.
+\end{itemize}
 
 \subsection*{(3.2) Hipótesis}
 \pendiente{Copiar aquí la hipótesis de \code{HIPOTESIS.md}, escrita y con commit \emph{antes} de correr \code{experimento.py}.
