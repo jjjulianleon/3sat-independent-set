@@ -102,8 +102,32 @@ Sea $(G,k)$ una instancia de Independent Set.
 \end{enumerate}
 \end{teorema}
 
-\pendiente{Probar la dirección (a): certificado $\Rightarrow$ solución entera factible.
-Hay que comprobar cada familia de restricciones del programa.}
+\textbf{Prueba de (a).}
+Sea $S$ un certificado de $(G,k)$.
+Entonces $S$ tiene al menos $k$ vértices y no tiene dos vértices unidos por una misma arista.
+Armo $x$ como dice el teorema: $x_v=1$ si $v\in S$ y $x_v=0$ si no.
+
+\emph{Valores.}
+Esta regla únicamente puede anotar valores binarios, es decir, 0 y 1: el vértice está o no está en el certificado.
+No puede haber un $\tfrac12$, porque no puede haber medio vértice dentro del certificado.
+Entonces $x_v\in\{0,1\}$.
+
+\emph{Aristas.}
+Tomo una arista $uv$ cualquiera.
+Sus dos valores no pueden ser 1 a la vez, porque eso querría decir que se están escogiendo dos vértices unidos por una misma arista, y $S$ es un certificado.
+Entonces la suma puede valer máximo 1:
+\[
+x_u+x_v\le 1 .
+\]
+
+\emph{Tamaño.}
+La suma de los $x_v$ es igual a la cantidad de vértices que fueron seleccionados.
+Eso es mayor o igual a $k$, porque el certificado debe tener al menos $k$ vértices:
+\[
+\sum_{v\in V}x_v=|S|\ge k .
+\]
+Por lo tanto, $x$ cumple todas las restricciones y es una solución entera factible. \hfill$\qed$
+
 \pendiente{Probar la dirección (b): solución entera factible $\Rightarrow$ certificado.
 Hay que comprobar las dos condiciones de la definición de A.
 Decir también por qué la lectura con $\operatorname{round}$ es la misma $S$ cuando \code{milp} devuelve flotantes.}
