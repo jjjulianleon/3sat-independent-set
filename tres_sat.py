@@ -60,11 +60,12 @@ def programa_B_directo(F, n):
     return M, lo
 
 
-def resolver_B_directo(F, n, limite=None):
+def resolver_B_directo(F, n, limite=None, registro=False):
     """Devuelve (estado, asignación o None, res), con la misma lectura de estados que resolver_A."""
     M, lo = programa_B_directo(F, n)
     res = milp(c=np.zeros(n), integrality=np.ones(n), bounds=Bounds(0, 1),
-               constraints=LinearConstraint(M, lo, np.inf), options={"time_limit": limite} if limite else None)
+               constraints=LinearConstraint(M, lo, np.inf),
+               options={"disp": registro, **({"time_limit": limite} if limite else {})})
     if res.status == 0:
         a = [False, *(bool(v) for v in np.round(res.x).astype(int))]
         if not verificador_B(F, n, a):

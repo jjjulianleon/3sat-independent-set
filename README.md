@@ -30,7 +30,7 @@ make todo
 ```
 
 Por partes: `make pruebas`, `make trazas`, `make experimento`. Prueba rápida del experimento:
-`.venv/bin/python experimento.py --rapido`.
+`.venv/bin/python experimento.py --rapido`. Hipótesis H2 (n = 60, varias proporciones m/n): `make proporcion`.
 
 ## App interactiva
 

@@ -36,26 +36,27 @@ def programa_A(n, aristas, k, excluir=()):
     return M, lo, hi
 
 
-def _correr(n, aristas, k, entero, limite, excluir=()):
+def _correr(n, aristas, k, entero, limite, excluir=(), registro=False):
     M, lo, hi = programa_A(n, aristas, k, excluir)
     return milp(
         c=np.zeros(n),
         integrality=np.ones(n) if entero else np.zeros(n),
         bounds=Bounds(0, 1),
         constraints=LinearConstraint(M, lo, hi),
-        options={"time_limit": limite} if limite else None,
+        options={"disp": registro, **({"time_limit": limite} if limite else {})},
     )
 
 
-def resolver_A(n, aristas, k, limite=None, excluir=()):
+def resolver_A(n, aristas, k, limite=None, excluir=(), registro=False):
     """Devuelve (estado, S, res) con estado en {"si", "no", "indeterminado"}.
 
     El solver no se cree: estado 0 se redondea y se verifica; solo el estado 2 es «no»;
     cualquier otro (límite de tiempo, «Solve error») es «indeterminado».
+    registro=True imprime el registro de HiGHS (lo usa experimento.py para leer los nodos).
     """
     if k <= 0 and not excluir:
         return "si", [], None  # S = ∅ basta; no hace falta solver
-    res = _correr(n, aristas, k, entero=True, limite=limite, excluir=excluir)
+    res = _correr(n, aristas, k, entero=True, limite=limite, excluir=excluir, registro=registro)
     if res.status == 0:
         x = np.round(res.x).astype(int)
         S = [v for v in range(n) if x[v] == 1]

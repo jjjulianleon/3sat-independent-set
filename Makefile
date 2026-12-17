@@ -15,6 +15,9 @@ trazas: .venv
 experimento: .venv
 	$(PY) experimento.py
 
+proporcion: .venv
+	$(PY) experimento.py --nombre proporcion --tamanos 60 --ratio 3 3.5 4 4.26 4.5 5 6
+
 ag: .venv
 	$(PY) genetico.py
 
@@ -24,4 +27,4 @@ demo: .venv
 app: .venv
 	.venv/bin/streamlit run app.py
 
-.PHONY: todo pruebas trazas ag experimento demo app
+.PHONY: todo pruebas trazas ag experimento proporcion demo app
