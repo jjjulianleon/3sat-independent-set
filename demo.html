@@ -129,10 +129,25 @@ footer{flex:none;display:flex;align-items:center;gap:10px;padding:10px 24px 14px
 #count{flex:1;text-align:center;font:500 15px var(--mono);color:var(--mut)}
 #notes{position:fixed;left:16px;right:16px;bottom:84px;background:var(--ink);color:#fff;padding:18px 22px;border-radius:16px;font-size:21px;box-shadow:0 12px 30px rgba(27,31,59,.35);margin:0}
 #notes[hidden]{display:none}
-body.guiada #notes{position:relative;inset:auto;order:1;flex:none;margin:0 24px;min-height:86px;box-sizing:border-box;padding:7px 18px 10px;font-size:17px;line-height:1.35;box-shadow:none;overflow:hidden}
-body.guiada footer{order:2}
-body.guiada #eyebrow,body.guiada #simple{display:none}
-#notes .barra{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#7FE3EA;transform-origin:left;animation:barra linear both}
+/* modo guiado (solo en la app): figura a la izquierda; a la derecha, la explicación y el código que corre */
+#cod{display:none}
+body.guiada #cod{display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden;background:var(--ink);color:#C9CEE6;border-radius:16px;font:15px/1.5 var(--mono)}
+body.guiada #stage{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:fit-content(50%) minmax(0,1fr);gap:8px 18px}
+body.guiada #fig{grid-row:1/3}
+body.guiada #stage.full #side,body.guiada #stage.full #cod{grid-row:1/3}
+body.guiada #stage:not(.full) #side,body.guiada #stage:not(.full) #cod{grid-column:2}
+body.guiada #stage.full .line{font-size:20px}
+body.guiada #eyebrow,body.guiada #simple,body.guiada #reset,body.guiada #notesBtn{display:none}
+@media (max-width:1000px){footer{gap:6px}.lg{display:none}}
+#cod .arch{flex:none;margin:0;padding:8px 16px 6px;color:#fff;font-weight:700;border-bottom:1px solid #3A4068}
+#cod .src{flex:1;min-height:0;overflow:auto;padding:6px 0}
+#cod .ln{display:grid;grid-template-columns:44px 1fr;white-space:pre-wrap;overflow-wrap:anywhere;padding-right:12px;border-left:5px solid transparent;transition:background .25s,color .25s}
+#cod .ln i{font-style:normal;text-align:right;padding-right:12px;color:#7F87AE}
+#cod .ln.on{background:#2F4A6B;color:#fff;border-left-color:#7FE3EA}
+#cod .sale{flex:none;margin:0;padding:8px 16px 12px;color:#7FE3EA;border-top:1px solid #3A4068;overflow-wrap:anywhere}
+#cod .barra{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#7FE3EA;transform-origin:left;animation:barra linear both}
+@media (min-height:760px) and (min-width:1100px){body.guiada #cod{font-size:18px}}
+@media (max-height:620px){body.guiada #route{display:none}body.guiada #cod{font-size:14px;line-height:1.4}}
 @keyframes barra{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #notes b{color:#7FE3EA}
 
@@ -242,12 +257,14 @@ body.replay #stage *{transition:none!important;animation:none!important}
   <div class="key" id="key"><span><i class="l"></i>misma cláusula</span><span><i class="d"></i>opuestos</span><span><i style="background:var(--A)"></i>en S</span><span><i style="border:4px solid var(--si)"></i>verdadero</span></div>
  </div>
  <section id="side" aria-live="polite"></section>
+ <section id="cod" aria-label="Código que corre en este paso"></section>
 </main>
 <footer>
  <button id="prev" aria-label="Anterior">←<span class="lg"> Anterior</span></button>
  <button id="reset" aria-label="Reiniciar escena">↺<span class="lg"> Reiniciar escena</span></button>
  <span id="count"></span>
  <button id="guia" hidden></button>
+ <button id="salir" hidden>Salir</button>
  <button id="modo" hidden></button>
  <button id="notesBtn" aria-label="Notas del presentador">Notas<span class="lg"> (N)</span></button>
  <button id="next" class="pri">Siguiente →</button>
@@ -766,13 +783,18 @@ function escenasViaje(V){
  const gr=(c,a)=>{if(draw)c.g=FG(V.F,{a})};
  const st=V.estado==="si"?"«sí»":V.estado==="no"?"«no»":"indeterminado";
  const fb=V.fb===null?"":`Fuerza bruta (2<sup>${V.n}</sup> = ${2**V.n} asignaciones): <b>${V.fb?"sí":"no"}</b> → ${(V.fb===(V.estado==="si"))?"coincide ✓":"NO coincide ✗"}.`;
+ const py=l=>"["+l.join(", ")+"]",corto=s=>s.length>110?s.slice(0,107)+"…":s;
+ const aPy=V.estado==="si"?py(hS(V.S,V.F.flat(),V.n).map(b=>b?"True":"False")):"";
+ const RB=["resolver_B","nv, aristas",V.estado==="si"?'return "si"':"return estado","es el viaje completo en una función; la app hace estas mismas llamadas una por una"];
  const L=[];
  L.push({name:"Instancia x",at:["X"],tok:"X",ref:"Instancia nueva",full:m>9,idea:"La instancia x de 3-SAT",
+  cod:[["leer_formula","grupos =","return F",corto("F = "+py(V.F.map(c=>"("+c.join(", ")+")")))+" · n = "+V.n]],
   note:"Esta es la fórmula que nos dieron. Cada cláusula tiene exactamente tres literales de variables distintas.",
   steps:[(c,a)=>{if(m<=9){const g=E("g",{class:a?"in":""},svg);V.F.forEach((cl,j)=>T(g,300,40+j*40,`C${j+1} = (${cl.map(lit).join(" ∨ ")})`,22,"cl"))}
     else H(`<pre class="math">${V.F.map((cl,j)=>`C${j+1} = (${cl.map(lit).join(" ∨ ")})`).join("\n")}</pre>`,"",a);
     say(`n = ${V.n} variables y m = ${m} cláusulas.`,a)}]});
  L.push({name:"Traducción f",at:["X","FX"],tok:"FX",ref:"2.2",key:draw,full:!draw,idea:"f(x): un triángulo por cláusula y aristas entre opuestos",
+  cod:[["f","etiquetas =","",corto("etiquetas = "+py(lab))],["f","for j in","aristas +=",3*m+" aristas de triángulos"],["f","for u in","aristas.append",V.E-3*m+" aristas entre opuestos"],["f","return","",`${V.N} vértices, ${V.E} aristas, k = ${V.k}`]],
   note:"Un vértice por cada aparición de literal, un triángulo por cláusula, una arista entre cada x_i y cada ¬x_i, y k = m.",
   steps:[
   (c,a)=>{gr(c,a);if(c.g){c.g.allV("hide");c.g.allE("hide");seq(a,[...c.g.lab.keys()],Math.max(30,1500/V.N),i=>c.g.vc(i,"hide",false))}
@@ -784,19 +806,25 @@ function escenasViaje(V){
   (c,a)=>H(`<div class="counter"><b>k = ${V.k}</b><span>= m</span><span class="f">N = 3m = ${V.N} vértices · |E| = ${V.E} ≤ 3m + C(3m, 2) = O(m²)</span></div>`,"",a)
   ]});
  L.push({name:"milp",at:["X","FX","MILP"],tok:"MILP",ref:"1.2 · 1.4",key:draw,full:!draw,idea:"El programa entero de f(x), resuelto con milp",
+  cod:[["programa_A","M = np.zeros","return",`M tiene ${V.E+1} filas y ${V.N} columnas`,"M[r, list"],["_correr","return milp","options",`status ${V.status} en ${V.seg.toFixed(3)} s`],
+   ...V.estado==="si"?[["resolver_A","if res.status == 0","S = [",corto("S = "+py(V.S))],["verificador_A","S = set","return not","True"]]
+    :V.estado==="no"?[["resolver_A","if res.status == 2",'return "no"','"no"']]:[["resolver_A",'return "indeterminado"',"",'"indeterminado"']]],
   note:"Una variable x_v ∈ {0,1} por vértice, x_u + x_v ≤ 1 por arista y Σ x_v ≥ k. El solver no se cree: leemos el estado y verificamos.",
   steps:[
   (c,a)=>{gr(c,a);H(`<div class="counter"><b>${V.N}</b><span>variables</span><b>${V.E+1}</b><span>restricciones</span><span class="f">x<sub>v</sub> ∈ {0,1} · x<sub>u</sub> + x<sub>v</sub> ≤ 1 por arista · Σ x<sub>v</sub> ≥ k = ${V.k}</span></div>`,"",a)},
   (c,a)=>{say(`milp (scipy ${V.scipy}): <b>status ${V.status}</b> en ${V.seg.toFixed(3)} s${V.nodos!=null?`, ${V.nodos} nodos de branch and bound`:""}.`,a);
    H(`<p class="src">${V.mensaje}</p>`,"",a);
-   if(V.estado==="si"){if(c.g)seq(a,V.S,Math.max(40,1200/V.S.length),v=>c.g.vc(v,"sel"));
-    const R=verA(V.N,fx(V.F).E,V.k,V.S);const ch=verifier("verificador_A (sin solver)",["|S| ≥ k","ninguna arista dentro de S"],a);
-    later(a,500,()=>ch(0,R.okSize,`|S| = ${R.size} ≥ k = ${V.k}`));later(a,900,()=>ch(1,!R.bad.length,"ninguna arista dentro de S"))}
-   else if(V.estado==="no")verdict("status 2: infactible. f(x) es «no».",false,a);
-   else H(`status ${V.status}: <b>indeterminado</b>. No es un «no»: el solver no terminó.`,"verdict wait",a)}
+  },
+  ...V.estado==="si"?[(c,a)=>{if(c.g)seq(a,V.S,Math.max(40,1200/V.S.length),v=>c.g.vc(v,"sel"));
+   say(`S = los vértices con x<sub>v</sub> = 1: ${LS(V.S)}.`,a)},
+  (c,a)=>{const R=verA(V.N,fx(V.F).E,V.k,V.S);const ch=verifier("verificador_A (sin solver)",["|S| ≥ k","ninguna arista dentro de S"],a);
+    later(a,500,()=>ch(0,R.okSize,`|S| = ${R.size} ≥ k = ${V.k}`));later(a,900,()=>ch(1,!R.bad.length,"ninguna arista dentro de S"))}]
+  :[(c,a)=>{if(V.estado==="no")verdict("status 2: infactible. f(x) es «no».",false,a);
+   else H(`status ${V.status}: <b>indeterminado</b>. No es un «no»: el solver no terminó.`,"verdict wait",a)}]
   ]});
  if(V.estado==="si"){
   L.push({name:"Vuelta y h",at:["MILP","S","HS","OK"],tok:"HS",ref:"2.3 · 2.4",key:draw,full:!draw,idea:"De la S de milp a una asignación de x",
+   cod:[["resolver_A",'return "si", S',"",corto("S = "+py(V.S))],["f","for j in","aristas +=","estas aristas impiden dos vértices del mismo triángulo"],["f","for u in","aristas.append","estas aristas impiden un literal y su opuesto"],["h","a = [","return",corto("a = "+aPy)+" (a[0] no se usa)"],["verificador_B","if len","return all","True"],RB],
    note:"Cada triángulo admite a lo sumo un vértice de S y hay m triángulos: uno por cláusula. S nunca tiene x_i y ¬x_i. h lee la asignación y verificador_B la comprueba.",
    steps:[
    (c,a)=>{gr(c,a);if(c.g)seq(a,V.S,Math.max(40,1200/V.S.length),v=>c.g.vc(v,"sel"));say(`S = ${LS(V.S)}`,a)},
@@ -810,6 +838,7 @@ function escenasViaje(V){
    (c,a)=>verdict(`h(S) satisface x: x es «sí».`,c.R.ok,a)
    ]});
   if(V.soluciones.length>1)L.push({name:"Otras S",at:["MILP","S","HS","OK"],tok:"S",ref:"2.5",key:draw,full:!draw,idea:"h funciona con cualquier S que devuelva milp",
+   cod:[["programa_A","for r, S in","M[r, list",V.soluciones.length+" soluciones distintas"],["resolver_A","res = _correr","return \"si\"","una S nueva en cada llamada"],["verificador_B","if len","return all","True para cada una"]],
    note:"Le pedimos a milp otras soluciones con el corte Σ_{v∈S} x_v ≤ |S| − 1 por cada S ya vista. Todas pasan verificador_B.",
    steps:[
    (c,a)=>{gr(c,a);H(`Corte por cada S ya vista:<br>Σ<sub>v∈S</sub> x<sub>v</sub> ≤ |S| − 1`,"box sm",a);
@@ -825,6 +854,7 @@ function escenasViaje(V){
    ]});
  }
  if(V.estado==="no")L.push({name:"Caso «no»",at:["X","FX","MILP","NO"],tok:"NO",ref:"2.6 · 1.5",key:draw,full:!draw,idea:"milp dice infactible, pero la relajación no",
+  cod:[V.fb===null?["resolver_A","if res.status == 2",'return "no"','"no"']:["fuerza_bruta_B","for bits","return None",V.fb?"una asignación":"None: ninguna asignación sirve"],["relajacion_A","res = _correr","return",`status ${V.relajacion_status}`],null,["_correr","integrality","","entero=True pide 0 o 1; entero=False permite fracciones"]],
   note:"Estado 2: f(x) no tiene independiente de tamaño m, así que x es «no». La relajación lineal del mismo programa sí es factible.",
   steps:[
   (c,a)=>{gr(c,a);verdict("status 2 → x es «no».",false,a);if(fb)say(fb,a)},
@@ -834,7 +864,7 @@ function escenasViaje(V){
   (c,a)=>verdict("La programación lineal sola dice «sí» a una fórmula «no». Hace falta programación <b>entera</b>.",false,a)
   ]});
  L.push({name:"Resultado",at:V.estado==="si"?["X","FX","MILP","S","HS","OK"]:["X","FX","MILP","NO"],tok:V.estado==="si"?"OK":V.estado==="no"?"NO":"MILP",ref:"Cierre",full:true,
-  idea:`x es ${st}`,note:"resolver_B(x) = h(resolver_A(f(x))).",
+  idea:`x es ${st}`,note:"resolver_B(x) = h(resolver_A(f(x))).",cod:[RB],
   steps:[
   (c,a)=>{H("resolver_B(x) = h(resolver_A(f(x)))","eq",a);
    H(`<div class="counter"><b>${st}</b><span>milp: status ${V.status} · ${V.seg.toFixed(3)} s${V.nodos!=null?` · ${V.nodos} nodos`:""}</span><span class="f">${V.estado==="si"?"h(S) pasó verificador_B.":V.estado==="no"?"Estado 2: infactible.":"El solver no terminó: no es un «no»."}</span></div>`,"",a);
@@ -878,7 +908,7 @@ const prog=$("#prog"),notes=$("#notes");
 function chips(){prog.innerHTML="";SC.forEach((sc,i)=>{const b=document.createElement("button");b.className="chip";b.innerHTML=`<span class="fill"></span><span style="position:relative">${sc.name}</span>`;b.onclick=()=>go(i,0,true);prog.appendChild(b)});
  $("#modo").hidden=!!VIAJE;$("#modo").textContent=corta?"Ver completa (C)":"Ver corta (C)"}
 // cambia de versión sin perder el lugar: misma escena y mismo paso (o la escena anterior más cercana)
-function cambiarModo(){if(VIAJE)return;guiar(false);
+function cambiarModo(){if(VIAJE)return;
  const sc=COMPLETA.find(x=>x.name===SC[S].name),paso=corta?sc.corto[ST].at(-1):ST;
  corta=!corta;SC=corta?CORTA:COMPLETA;chips();
  if(!corta)return go(COMPLETA.indexOf(sc),paso,false);
@@ -909,22 +939,42 @@ function go(s,step,a){
  const gi=!sc.guion?-1:corta?step:sc.corto.findIndex(g=>g.at(-1)>=step),gu=sc.guion?.[gi];
  notes.innerHTML=gu?`<b>${gu[0]} · unos ${segs(gu[1])} s.</b> ${gu[1]}${corta?"":`<br><b>Escena.</b> ${sc.note}`}`:`<b>${sc.name}.</b> ${sc.note}`;
  clearTimeout(reloj);side.style.zoom=1;
- if(guiada)for(let z=1;side.scrollHeight>side.clientHeight+2&&z>.75;)side.style.zoom=z-=.03; // el texto de abajo quita espacio: se encoge lo justo
- if(guiada&&gu){const t=segs(gu[1]);notes.insertAdjacentHTML("beforeend",`<i class="barra" style="animation-duration:${t}s"></i>`);
-  reloj=setTimeout(()=>$("#next").disabled?guiar(false):next(),t*1000)}
+ if(guiada){
+  for(let z=1;side.scrollHeight>side.clientHeight+2&&z>.75;)side.style.zoom=z-=.03; // comparte la columna con el código: se encoge lo justo
+  codigo(sc.cod?.[step],a);programar()}
  try{history.replaceState(null,"",(corta||VIAJE?"#":"#t")+s+"."+step)}catch(e){}
 }
 function next(){const n=SC[S].steps.length;if(ST<n-1)go(S,ST+1,true);else if(S<SC.length-1)go(S+1,0,true)}
 function prev(){if(ST>0)go(S,ST-1,false);else if(S>0)go(S-1,SC[S-1].steps.length-1,false)}
 $("#next").onclick=next;$("#prev").onclick=prev;$("#reset").onclick=()=>go(S,0,true);
-// modo guiado: avanza solo por la versión corta; cada paso dura lo que toma decir su texto, que sale abajo
-let guiada=false,reloj=0;
-function guiar(on){
- if(on&&!corta)cambiarModo();
- guiada=on;clearTimeout(reloj);document.body.classList.toggle("guiada",on);notes.hidden=!on;
- $("#guia").innerHTML=on?'⏸ Pausar<span class="lg"> (G)</span>':'▶ Guiada<span class="lg"> (G)</span>';
- if(on){const fin=$("#next").disabled;go(fin?0:S,fin?0:ST,true)}else{side.style.zoom=1;notes.querySelector(".barra")?.remove()}}
-$("#guia").hidden=!!VIAJE;$("#guia").onclick=()=>guiar(!guiada);guiar(false);
+// modo guiado de la app: avanza solo y muestra el código Python de cada paso (V.codigo lo lee app.py de los .py).
+// Cada entrada de sc.cod es [función, primera línea resaltada, última, qué sale, línea que no corre]
+let guiada=false,corre=false,reloj=0;
+const cod=$("#cod"),esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function rango([fn,de,a]){const L=VIAJE.codigo[fn].lineas,i=L.findIndex(l=>l[1].includes(de)),j=a?L.findIndex((l,k)=>k>=i&&l[1].includes(a)):i;return [i,j]}
+function codigo(p,a){
+ if(!p){cod.innerHTML='<p class="arch">Aquí no corre código</p><p class="sale" style="border:0">Este paso es un argumento que se comprueba a mano.</p>';return}
+ const C=VIAJE.codigo[p[0]],[i,j]=rango(p);
+ cod.innerHTML=`<p class="arch">${C.archivo} · ${p[0]}</p><div class="src">${C.lineas.map(l=>`<div class="ln"><i>${l[0]}</i><span>${esc(l[1])||" "}</span></div>`).join("")}</div><p class="sale">→ ${esc(p[3])}</p>`;
+ const src=cod.querySelector(".src"),ln=[...src.children];
+ src.scrollTop=Math.max(0,ln[i].offsetTop-src.offsetTop-30);
+ // no se encienden las salidas que este caso no toma (errores y return intermedios)
+ const van=ln.slice(i,j+1).filter((l,q)=>{const t=C.lineas[i+q][1].trim();return i+q===j||!(/^(raise|continue|return)\b(?! milp)/.test(t)||p[4]&&t.startsWith(p[4]))});
+ seq(a,van,Math.min(350,2400/van.length),l=>{l.classList.add("on");src.scrollTop=Math.max(src.scrollTop,l.offsetTop+l.offsetHeight-src.offsetTop-src.clientHeight+6)})}
+// un paso dura lo que toma leer su explicación y mirar el código
+function programar(){clearTimeout(reloj);cod.querySelector(".barra")?.remove();if(!corre)return;
+ const t=Math.min(16,Math.max(7,segs([...side.querySelectorAll(".line.new")].map(e=>e.innerText).join(" "))+4));
+ cod.insertAdjacentHTML("beforeend",`<i class="barra" style="animation-duration:${t}s"></i>`);
+ reloj=setTimeout(()=>{if(fin()){corre=false;botones()}else next()},t*1000)}
+const fin=()=>ST===SC[S].steps.length-1&&!SC[S+1]?.cod; // el Laboratorio no tiene código: se usa a mano
+function botones(){$("#guia").innerHTML=(corre?"⏸ Pausar":guiada?(fin()?"▶ Repetir":"▶ Seguir"):"▶ Correr guiada")+'<span class="lg"> (G)</span>';$("#salir").hidden=!guiada;if(guiada)programar()}
+function guiar(on){ // on: correr o pausar; si no, salir
+ const entra=on&&!guiada;corre=on&&!corre;guiada=on;document.body.classList.toggle("guiada",on);notes.hidden=true;
+ const m=frameElement;if(m&&entra){m.dataset.alto=m.style.height;m.style.height=Math.max(m.clientHeight,parent.innerHeight-m.getBoundingClientRect().top-8)+"px"}
+ if(m&&!on)m.style.height=m.dataset.alto||"";
+ if(corre&&(fin()||!SC[S].cod))go(0,0,true);else if(entra||!on)go(S,ST,entra);
+ botones()}
+$("#guia").hidden=!VIAJE;$("#guia").onclick=()=>guiar(true);$("#salir").onclick=()=>guiar(false);if(VIAJE)botones();
 const toggleNotes=()=>notes.hidden=!notes.hidden;
 $("#notesBtn").onclick=toggleNotes;
 addEventListener("keydown",e=>{
@@ -933,7 +983,7 @@ addEventListener("keydown",e=>{
  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev()}
  else if(e.key==="n"||e.key==="N")toggleNotes();
  else if(e.key==="c"||e.key==="C")cambiarModo();
- else if((e.key==="g"||e.key==="G")&&!VIAJE)guiar(!guiada);
+ else if((e.key==="g"||e.key==="G")&&VIAJE)guiar(true);
 });
 $("#modo").onclick=cambiarModo;chips();
 // al cambiar el tamaño de la ventana o cargar las fuentes, se vuelve a medir qué texto cabe

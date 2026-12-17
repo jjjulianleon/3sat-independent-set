@@ -1,4 +1,6 @@
 """App interactiva del viaje de ida y vuelta 3-SAT → Independent Set. Uso: streamlit run app.py"""
+import ast
+import inspect
 import itertools
 import json
 from pathlib import Path
@@ -9,8 +11,8 @@ import scipy
 import streamlit as st
 
 from genetico import maximo_A, resolver_B_ag
-from independent_set import programa_A, relajacion_A, resolver_A, verificador_A
-from reduccion import f, h
+from independent_set import _correr, programa_A, relajacion_A, resolver_A, verificador_A
+from reduccion import f, h, resolver_B
 from tres_sat import fuerza_bruta_B, generar_3sat, leer_formula, verificador_B
 from traza import literal
 
@@ -74,11 +76,25 @@ r = viaje(F, n)
 t1, t2, t3 = st.tabs(["① Viaje paso a paso", "② Programa entero de A", "③ Extra: algoritmo genético"])
 
 
+def codigo(*funciones):
+    """Código real de cada función, con sus números de línea y sin el docstring: lo muestra la demo guiada."""
+    salida = {}
+    for fn in funciones:
+        lineas, ini = inspect.getsourcelines(fn)
+        doc = ast.parse("".join(lineas)).body[0].body[0]
+        quitar = range(doc.lineno, doc.end_lineno + 1) if isinstance(getattr(doc, "value", None), ast.Constant) else ()
+        salida[fn.__name__] = dict(archivo=Path(inspect.getfile(fn)).name,
+                                   lineas=[[ini + i, l.rstrip()] for i, l in enumerate(lineas) if i + 1 not in quitar])
+    return salida
+
+
 def datos_viaje():
     """Lo que la demo interactiva (demo.html en modo viaje) necesita de esta instancia: todo calculado aquí."""
     V = dict(F=[list(c) for c in F], n=n, N=r["nv"], E=len(r["aristas"]), k=r["k"], status=r["status"],
              mensaje=r["mensaje"], estado=r["estado"], S=r["S"], seg=r["seg"], nodos=r["nodos"],
              scipy=scipy.__version__, soluciones=[], relajacion_status=None, relajacion_x=None,
+             codigo=codigo(leer_formula, f, programa_A, _correr, resolver_A, verificador_A, h, verificador_B,
+                           resolver_B, relajacion_A, fuerza_bruta_B),
              fb=None if n > 16 else fuerza_bruta_B(list(F), n) is not None)
     if r["estado"] == "si":  # hasta 5 soluciones distintas con cortes Σ_{v∈S} x_v ≤ |S| − 1
         V["soluciones"].append(r["S"])
