@@ -61,11 +61,37 @@ Verificador: \code{verificador\_A(n, aristas, k, S)} en \code{independent\_set.p
 Usa solo aritmética entera y no llama al solver.
 Costo declarado en el código: $O(|S|+|E|)$.
 
-\pendiente{Demostrar que A $\in$ NP. La respuesta debe tener:
-(i) qué es el certificado y por qué su largo es polinomial en el tamaño de $(G,k)$;
-(ii) qué comprueba el verificador, paso a paso;
-(iii) por qué acepta exactamente los certificados válidos;
-(iv) su costo, con justificación, en función de $N$, $|E|$ y $|S|$.}
+\textbf{Demostración de A $\in$ NP.}
+Hay que mostrar que, si me dan un $S$, puedo comprobar en tiempo polinomial si es un certificado (DPV §8.2, pág.~258).
+
+\emph{Certificado.}
+Es el conjunto $S\subseteq V$.
+Tiene máximo $N$ vértices, así que su largo es polinomial en el tamaño de $(G,k)$.
+
+\emph{Qué reviso.}
+\begin{enumerate}[label=\arabic*.]
+\item Que la cantidad de vértices que hay en $S$ cumpla con $k$: $|S|\ge k$.
+\item Que todos sean vértices del grafo.
+\item Recorriendo las aristas una por una, que ninguna una dos vértices que están en $S$.
+\end{enumerate}
+
+\emph{Ejemplo.}
+En el camino $1$--$2$--$3$--$4$--$5$ con $k=3$, $\{1,5\}$ falla en la primera revisión.
+$\{1,2,4\}$ la pasa, pero no es un certificado, porque la arista $1$--$2$ une dos de sus vértices.
+
+\emph{Por qué es correcto.}
+Esas revisiones son la definición del problema.
+Si todas pasan, $S$ es un certificado; si alguna falla, no lo es.
+
+\emph{Costo.}
+Recorro los vértices de $S$ una vez y las aristas una vez.
+En cada paso hago un número fijo de operaciones: $S$ se guarda en un \code{set}, y mirar si un vértice está ahí cuesta $O(1)$ en promedio.
+En el peor caso, cuando $S$ es válido y hay que mirar todo, son
+\[
+\Theta(|S|+|E|)
+\]
+pasos.
+Como $|S|\le N$, es a lo sumo lineal en $N+|E|$, es decir, polinomial. \hfill$\qed$
 
 \subsection*{(1.2) Formulación como programa entero}
 \textbf{Variables.} Una $x_v\in\{0,1\}$ por vértice. $x_v=1$ significa «$v\in S$».
