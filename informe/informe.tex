@@ -235,8 +235,28 @@ Son $\binom{3m}{2}$ comparaciones, así que construir $f(x)$ cuesta $\Theta(m^2)
 El programa de A para $f(x)$ tiene $3m$ variables y $|E|+1 = O(m^2)$ restricciones.
 
 \subsection*{(2.3) Corrección: $x$ es «sí» si y solo si $f(x)$ es «sí»}
-\pendiente{Dirección $\Rightarrow$: si $x$ es satisfacible, entonces $f(x)$ tiene un independiente de tamaño $\ge m$.
-Escribir la construcción del conjunto y probar que es independiente y que tiene tamaño $m$.}
+\textbf{Dirección $\Rightarrow$: si $x$ es satisfacible, $f(x)$ tiene un independiente de tamaño $m$.}
+Tomo una asignación que satisface $x$.
+
+\emph{Construcción} (DPV §8.3, pág.~265).
+Para cada cláusula escojo únicamente un literal verdadero.
+Siempre hay uno, porque la asignación satisface cada cláusula.
+$S$ es el conjunto de los vértices de esos literales.
+
+\emph{Tamaño.}
+Hay un vértice por cada una de las $m$ cláusulas, así que $|S|=m=k$.
+
+\emph{Aristas de triángulo.}
+Los triángulos unen con aristas los vértices de cada cláusula.
+No puede haber dos vértices seleccionados del mismo triángulo, porque de cada cláusula escogí solo un literal.
+
+\emph{Aristas entre opuestos.}
+No puedo haber escogido $x_i$ en una cláusula y $\Nx_i$ en otra.
+Todos los literales que escogí son verdaderos en la misma asignación, y no puede haber al mismo tiempo dos cosas que se contradicen.
+
+$f(x)$ solo tiene esos dos tipos de aristas, así que ninguna une dos vértices de $S$.
+Por lo tanto, $S$ es un independiente de tamaño $m$. \hfill$\qed$
+
 \pendiente{Dirección $\Leftarrow$: si $f(x)$ tiene un independiente de tamaño $\ge m$, entonces $x$ es satisfacible.
 Probarla por separado de la anterior.}
 
