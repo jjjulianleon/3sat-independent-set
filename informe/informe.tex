@@ -584,9 +584,13 @@ Prueba rápida: \code{.venv/bin/python experimento.py --rapido}.
 % ================================================================= IA
 \section*{Declaración de uso de IA}
 \pendiente{Revisar con la respuesta del profesor sobre el transcript.}
-Se usó Claude Code (Anthropic), un agente de IA.
-Con él se implementó el código del repositorio, la app Streamlit, la demo HTML y el esqueleto de este informe.
-Las demostraciones y la hipótesis las escribieron los integrantes.
-Todos los números del informe vienen de ejecutar el código del repositorio.
+Se usó Claude Code (Anthropic), un agente de IA, en estas partes:
+\begin{itemize}
+\item \textbf{Código y presentación.} Implementó el código del repositorio, la app Streamlit, la demo HTML (que incluye resúmenes de las demostraciones) y el esqueleto de este informe.
+\item \textbf{Demostraciones e interpretaciones} (1.1, 1.3, 1.5, 2.1, 2.3, 2.4, 3.1 y Tabla 7). Claude Code explicó cada argumento. Julián lo explicó de vuelta con sus palabras. Claude Code señaló errores y huecos, armó el texto a partir de esas respuestas y completó algunos pasajes: en 1.5, el caso general de $x_v=\tfrac13$; en 3.1, la redacción de las dos direcciones; en 1.1 y 2.1, el detalle de los costos; en 2.4, las variables libres y los literales repetidos.
+\item \textbf{Hipótesis} (3.2). El detalle está en \code{HIPOTESIS.md}.
+\item \textbf{Comprobaciones.} Dos agentes de IA, sin acceso al repositorio, probaron los teoremas en casos pequeños con código propio. No encontraron fallos. Es evidencia, no demostración.
+\end{itemize}
+Los resultados de las tablas vienen de ejecutar el código del repositorio.
 
 \end{document}
