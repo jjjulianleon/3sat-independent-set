@@ -128,9 +128,27 @@ Eso es mayor o igual a $k$, porque el certificado debe tener al menos $k$ vérti
 \]
 Por lo tanto, $x$ cumple todas las restricciones y es una solución entera factible. \hfill$\qed$
 
-\pendiente{Probar la dirección (b): solución entera factible $\Rightarrow$ certificado.
-Hay que comprobar las dos condiciones de la definición de A.
-Decir también por qué la lectura con $\operatorname{round}$ es la misma $S$ cuando \code{milp} devuelve flotantes.}
+\textbf{Prueba de (b).}
+Sea $x$ una solución entera factible y sea $S=\{v : x_v=1\}$.
+
+\emph{Aristas.}
+$S$ no puede tener dos vértices unidos por una arista.
+Si $u$ y $v$ estuvieran en $S$ y unidos por una arista, los dos valdrían 1 y la suma sería 2.
+Esto es una contradicción, porque el programa exige que la suma en cada arista sea máximo 1.
+
+\emph{Tamaño.}
+Como cada $x_v$ es 0 o 1, la suma de todos es la cantidad de vértices que hay en $S$.
+El programa exige que esa suma sea al menos $k$:
+\[
+|S|=\sum_{v\in V}x_v\ge k .
+\]
+Por lo tanto, $S$ es un certificado de $(G,k)$. \hfill$\qed$
+
+\textbf{Redondeo.}
+\code{milp} puede devolver $0{,}9999999$ en un vértice y $0{,}0000001$ en otro.
+Al redondear cada uno al entero, el primero da 1 y el segundo da 0.
+Eso dice si el vértice está o no está en el certificado, así que obtenemos la $S$ correcta.
+Además, \code{verificador\_A} comprueba esa $S$ en aritmética entera.
 
 \subsection*{(1.4) Implementación y batería}
 Funciones en \code{independent\_set.py}:
