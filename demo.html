@@ -21,18 +21,18 @@ textarea{font:19px/1.35 var(--mono);width:100%;padding:10px 12px;border:2px soli
 
 /* mapa de ruta: la firma de la demo */
 #route{flex:none;padding:2px 24px 0}
-#rt{width:100%;height:auto;display:block;max-height:118px}
-#rt .trk{fill:none;stroke:var(--rule);stroke-width:7;stroke-linecap:round;transition:stroke .5s}
+#rt{width:100%;height:auto;display:block}
+#rt .trk{fill:none;stroke:var(--rule);stroke-width:5;stroke-linecap:round;transition:stroke .5s}
 #rt .trk.ida.lit{stroke:var(--B)}
 #rt .trk.vta.lit{stroke:var(--A)}
 #rt .trk.nob.lit{stroke:var(--no)}
-#rt .st circle{fill:var(--paper);stroke:var(--ink);stroke-width:3;transition:fill .4s,r .4s}
-#rt .st.on circle{fill:var(--ink)}
-#rt .st text{font:700 15px var(--body);fill:var(--mut);text-anchor:middle;transition:fill .4s}
-#rt .st.on text{fill:var(--ink)}
-#rt .eg{font:700 14px var(--mono);fill:var(--mut);text-anchor:middle}
+#rt .st rect{fill:var(--paper);stroke:var(--tri);stroke-width:1.5;transition:fill .4s}
+#rt .st.on rect{fill:var(--ink);stroke:var(--ink)}
+#rt .st text{font:700 13.5px var(--body);fill:var(--mut);text-anchor:middle;transition:fill .4s}
+#rt .st.on text{fill:#fff}
+#rt .eg{font:700 13px var(--mono);fill:var(--mut);text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:13;stroke-linejoin:round}
 #rt .eg.lit{fill:var(--ink)}
-#tok{fill:#fff;stroke:var(--ink);stroke-width:4;transition:transform .7s cubic-bezier(.6,0,.3,1)}
+#tok{fill:#fff;stroke:var(--ink);stroke-width:3.5;transition:transform .7s cubic-bezier(.6,0,.3,1)}
 
 #prog{display:flex;gap:2px;padding:10px 20px 0;overflow-x:auto;scrollbar-width:none;flex:none}
 .chip{flex:1 0 auto;min-height:34px;padding:0 10px;font-size:14px;font-weight:700;border:0;border-radius:8px;background:transparent;color:var(--mut);position:relative}
@@ -49,7 +49,7 @@ textarea{font:19px/1.35 var(--mono);width:100%;padding:10px 12px;border:2px soli
 #stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;padding:6px 24px 10px}
 #fig{min-height:0;display:flex;flex-direction:column;gap:6px;background:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;border:2px solid var(--ink);border-radius:20px;padding:8px 10px}
 #svg{flex:1;min-height:0;width:100%;display:block}
-.key{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;font-size:15px;color:var(--mut);background:var(--card);border-radius:10px;padding:2px 8px}
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;font-size:16px;color:var(--mut);background:var(--card);border-radius:10px;padding:2px 8px}
 .key[hidden]{display:none}
 .key i{display:inline-block;width:15px;height:15px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:2px solid var(--ink)}
 .key i.l{width:24px;height:0;border:0;border-radius:0;vertical-align:4px;border-top:4px solid var(--tri)}
@@ -59,6 +59,7 @@ textarea{font:19px/1.35 var(--mono);width:100%;padding:10px 12px;border:2px soli
 #stage.full #fig{display:none}
 #stage.full #side{max-width:1100px;width:100%;margin:0 auto;justify-content:center;gap:16px}
 #stage.full .line{font-size:27px}
+#stage.full .box{font-size:25px}
 
 .line{margin:0;color:var(--mut);padding:2px 0 2px 14px;border-left:5px solid var(--rule)}
 .line.new{color:var(--ink);border-left-color:var(--A)}
@@ -69,7 +70,7 @@ svg .in{animation:fade .45s ease both}
 @keyframes fade{from{opacity:0}}
 b.r{color:var(--no)} b.g{color:var(--si)}
 sub{font-size:.7em}
-.tagline{font:500 16px var(--mono);color:var(--mut);margin:0}
+.tagline{font-size:19px;color:var(--mut);margin:0}.tagline b{display:block;font-size:24px;color:var(--ink)}
 .box{border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:16px 20px;font-size:25px;line-height:1.3;box-shadow:5px 5px 0 var(--ink)}
 .box.sm{font-size:20px;padding:12px 16px;box-shadow:4px 4px 0 var(--ink)}
 .box.b{border-color:var(--B);box-shadow:4px 4px 0 var(--B)}
@@ -79,7 +80,7 @@ sub{font-size:.7em}
 .chk li{display:grid;grid-template-columns:38px 1fr;gap:6px;padding:3px 0;align-items:start;font-size:19px}
 .mk{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;font-weight:800;margin-top:1px;transition:background .3s,border-color .3s}
 li.ok .mk,.row .mk{background:var(--si);border-color:var(--si);color:#fff}
-li.no .mk{background:var(--no);border-color:var(--no);color:#fff}
+li.no .mk,.row.no .mk{background:var(--no);border-color:var(--no);color:#fff}
 .verdict{padding:12px 18px;border-radius:14px;font-weight:700;border:2px solid}
 .verdict.yes{border-color:var(--si);color:var(--si);background:#E8F5EC;box-shadow:4px 4px 0 var(--si)}
 .verdict.no{border-color:var(--no);color:#A51D2C;background:#FCEBEC;box-shadow:4px 4px 0 var(--no)}
@@ -89,15 +90,38 @@ li.no .mk{background:var(--no);border-color:var(--no);color:#fff}
 .counter .f{flex-basis:100%;font-size:20px;color:var(--mut)}
 .row{display:grid;grid-template-columns:50px 1fr;gap:12px;align-items:start;font-size:24px}
 .row .mk{width:42px;height:42px;margin-top:2px;font-size:22px}
+.row.par .mk{background:#A65E00;border-color:#A65E00;color:#fff}
+#stage.full .row{font-size:23px;line-height:1.3}
+.row small{display:block;font-size:21px;color:var(--mut)}
+.row small b{color:var(--ink)}
+/* cinco fórmulas por tamaño: lleno = resuelta en 60 s */
+.pts{display:inline-flex;gap:4px;vertical-align:middle}
+.pts i{width:15px;height:15px;border-radius:50%;border:2px solid currentColor}
+.pts i.on{background:currentColor}
+.res{width:100%}
+.res td,.res th{padding:9px 8px!important}
+.res .tp{background:#E8F5EC}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:12px 18px;font-size:21px;line-height:1.3}
+.card b.t{display:block;font:800 26px/1.15 var(--disp);letter-spacing:-.02em;margin-bottom:4px}
+.card b.n{font:800 44px/1.05 var(--disp);letter-spacing:-.03em;display:block}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;font-size:20px;background:var(--card);border:2px solid var(--rule);border-radius:14px;padding:12px 18px}
+.bars h3{grid-column:1/-1;margin:2px 0 0;font:700 18px var(--body);color:var(--mut)}
+.bars div{display:flex;align-items:center;gap:10px;font-weight:700}
+.bars i{height:20px;border-radius:4px;min-width:4px}
+.flow{display:flex;align-items:center;justify-content:center;gap:14px;font-size:22px;font-weight:700;text-align:center}
+.flow span{border:2px solid var(--A);border-radius:14px;background:var(--card);padding:12px 18px}
+.flow span.b{border-color:var(--B)}
+.flow em{font:700 20px var(--mono);font-style:normal;color:var(--mut)}
 .eq{text-align:center;font:800 38px var(--disp);letter-spacing:-.02em;padding:16px;border:3px solid var(--ink);border-radius:18px;background:var(--card);box-shadow:6px 6px 0 var(--A)}
 .src{font-size:17px;color:var(--mut);margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btns button{min-height:40px;font-size:17px;padding:0 14px}
 .hint{font-size:17px;color:var(--mut);margin:0}
 .math{font:500 19px/1.5 var(--mono);background:var(--card);border:2px solid var(--rule);border-radius:12px;padding:8px 14px;white-space:pre-wrap;margin:0}
-table.t{border-collapse:collapse;font-size:18px;background:var(--card);font-variant-numeric:tabular-nums}
+table.t{border-collapse:collapse;font-size:19px;background:var(--card);font-variant-numeric:tabular-nums}
 table.t th,table.t td{border:1.5px solid var(--rule);padding:4px 10px;text-align:center}
-table.t th{background:#E9ECF4;font:700 14px var(--mono)}
+table.t th{background:#E9ECF4;font:700 16px var(--mono)}
 table.t td.bad{color:#A51D2C;font-weight:700}
 
 footer{flex:none;display:flex;align-items:center;gap:10px;padding:10px 24px 14px}
@@ -124,6 +148,7 @@ svg text{font-family:var(--body);font-weight:700;text-anchor:middle;dominant-bas
 .v.bad circle{fill:var(--no)}
 .v.bad .lb{fill:#fff}
 .v.clk circle{cursor:pointer}
+.tg{paint-order:stroke;stroke:#fff;stroke-width:6px}
 .v .bd{font-size:16px;fill:var(--ink);font-family:var(--mono);paint-order:stroke;stroke:#fff;stroke-width:6px}
 .dim{opacity:.2;transition:opacity .5s}
 .bx{fill:#fff;stroke:var(--ink);stroke-width:2.5}
@@ -139,7 +164,6 @@ svg text{font-family:var(--body);font-weight:700;text-anchor:middle;dominant-bas
 
 /* pantallas bajas (la demo dentro de la app, en un proyector): menos alto en cabecera y pie, más figura */
 @media (max-height:780px) and (min-width:761px){
- #rt{max-height:78px}
  #prog{padding-top:4px}
  #head{padding:2px 24px 2px}
  #idea{font-size:30px}
@@ -148,7 +172,34 @@ svg text{font-family:var(--body);font-weight:700;text-anchor:middle;dominant-bas
  footer button{min-height:36px;font-size:16px;white-space:nowrap;padding:0 14px}
  #count{font-size:13px;white-space:nowrap}
  .box{font-size:21px;padding:10px 14px}
+ #stage.full .box{font-size:23px}
+ #stage.full .line{font-size:24px}
+ .chk{padding:4px 14px}
+ .chk h3{margin:0}
+ .chk li{padding:1px 0}
+ .verdict{padding:8px 16px}
  table.t td,table.t th{padding-top:2px;padding-bottom:2px}
+}
+/* más bajas todavía: la app con la barra lateral abierta, o el navegador sin pantalla completa */
+@media (max-height:680px) and (min-width:761px){
+ #simple{display:none}
+ #side,#stage.full #side{gap:7px}
+ .btns{gap:6px}
+ .btns button{min-height:34px;font-size:16px;padding:0 11px}
+ .math{font-size:16px;line-height:1.35;padding:6px 12px}
+ .line{font-size:19px}
+ .verdict{font-size:19px}
+ .chk li{font-size:18px}
+ .chk{padding:2px 12px}
+ .chk h3{font-size:13px}
+ .mk{width:26px;height:26px}
+ .key{font-size:14px;gap:0 10px}
+ .key i{margin-right:4px}
+ .key i.l,.key i.d{width:18px}
+ .bars{padding:8px 16px;gap:3px 14px}
+ #stage.full .box{font-size:21px}
+ #stage.full .line{font-size:21px}
+ .res td,.res th{padding:6px 8px!important}
 }
 @media (max-width:760px){
  body{height:auto;min-height:100dvh;overflow:auto;font-size:18px}
@@ -160,7 +211,9 @@ svg text{font-family:var(--body);font-weight:700;text-anchor:middle;dominant-bas
  #stage{display:flex;flex-direction:column;gap:12px;padding:4px 16px 8px}
  #svg{flex:none;height:auto;aspect-ratio:600/440}
  #side{overflow:visible}
- #stage.full .line,.box,.row{font-size:20px}
+ #stage.full .line,.box,.row,#stage.full .row{font-size:20px}
+ .duo{grid-template-columns:1fr}
+ .flow{flex-direction:column}
  .eq{font-size:25px}
  .counter b{font-size:40px}
  footer{position:sticky;bottom:0;background:var(--paper);padding:8px 16px;flex-wrap:wrap}
@@ -175,12 +228,12 @@ body.replay #stage *{transition:none!important;animation:none!important}
 </head>
 <body>
 <nav id="prog" aria-label="Escenas"></nav>
-<header id="route"><svg id="rt" viewBox="0 0 1000 124" role="img" aria-label="Mapa del viaje de ida y vuelta"></svg></header>
+<header id="route"><svg id="rt" viewBox="0 0 1000 66" role="img" aria-label="Mapa del viaje de ida y vuelta"></svg></header>
 <div id="head"><p id="eyebrow"></p><h1 id="idea"></h1><p id="simple" hidden></p></div>
 <main id="stage">
  <div id="fig">
   <svg id="svg" viewBox="0 0 600 440" role="img" aria-label="Figura de la escena"></svg>
-  <div class="key" id="key"><span><i class="l"></i>triángulo = misma cláusula</span><span><i class="d"></i>literales opuestos</span><span><i style="background:var(--A)"></i>en S</span><span><i style="border:4px solid var(--si)"></i>literal verdadero</span></div>
+  <div class="key" id="key"><span><i class="l"></i>misma cláusula</span><span><i class="d"></i>opuestos</span><span><i style="background:var(--A)"></i>en S</span><span><i style="border:4px solid var(--si)"></i>verdadero</span></div>
  </div>
  <section id="side" aria-live="polite"></section>
 </main>
@@ -261,8 +314,13 @@ let S=0,ST=0,gen=0;
 
 function E(tag,attrs={},parent){const el=document.createElementNS(NS,tag);for(const k in attrs)el.setAttribute(k,attrs[k]);if(parent)parent.appendChild(el);return el}
 function T(parent,x,y,s,size,cls=""){const t=E("text",{x,y,"font-size":size,class:cls},parent);t.textContent=s;return t}
-function H(html,cls,a,parent=side){const d=document.createElement("div");d.className=(cls||"")+(a?" in":"");d.innerHTML=html;parent.appendChild(d);side.scrollTop=side.scrollHeight;return d}
-function say(html,a,parent=side){side.querySelectorAll(".line.new").forEach(x=>x.classList.remove("new"));const p=document.createElement("p");p.className="line new"+(a?" in":"");p.innerHTML=html;parent.appendChild(p);side.scrollTop=side.scrollHeight;return p}
+function H(html,cls,a,parent=side){const d=document.createElement("div");d.className=(cls||"")+(a?" in":"");d.innerHTML=html;parent.appendChild(d);cabe();return d}
+function say(html,a,parent=side){side.querySelectorAll(".line.new").forEach(x=>x.classList.remove("new"));const p=document.createElement("p");p.className="line new"+(a?" in":"");p.innerHTML=html;parent.appendChild(p);cabe();return p}
+// si el texto no cabe, se ocultan primero los elementos de pasos anteriores (los N0 primeros): lo actual siempre se lee entero
+let N0=0;
+function cabe(){for(const e of [...side.children].slice(0,N0)){if(side.scrollHeight<=side.clientHeight+2)break;e.classList.add("viejo")}side.scrollTop=side.scrollHeight}
+function limpia(){side.innerHTML="";N0=0}
+const vb=s=>svg.setAttribute("viewBox",s); // encuadre de la figura
 const setS=l=>"{"+l.join(", ")+"}";
 const litS=(g,S)=>"{"+S.map(v=>lit(g.lab[v])).join(", ")+"}";
 const asig=(a,n)=>Array.from({length:n},(_,i)=>`${"x"+sub(i+1)} = ${a[i+1]?"V":"F"}`).join(", ");
@@ -284,7 +342,7 @@ class G{
     el=E("path",{class:"e opp",d:`M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`},this.eg)}
    else el=E("line",{class:"e tri",x1,y1,x2,y2},this.eg);
    this.Em.set(key(u,v),el)}
-  this.V=labels.map((l,i)=>{const g=E("g",{class:"v"+(click?" clk":""),"data-i":i,transform:`translate(${pos[i]})`},this.vg);E("circle",{r},g);T(g,0,0,l,font,"lb");if(idx)T(g,0,r+11,i,11,"ix");return g});
+  this.V=labels.map((l,i)=>{const g=E("g",{class:"v"+(click?" clk":""),"data-i":i,transform:`translate(${pos[i]})`},this.vg);E("circle",{r},g);T(g,0,0,l,font,"lb");if(idx)T(g,0,r+12,i,13,"ix");return g});
  }
  e(u,v){return this.Em.get(key(u,v))}
  allE(c,on=true){for(const l of this.Em.values())l.classList.toggle(c,on)}
@@ -295,17 +353,19 @@ class G{
 }
 // el grafo f(x) de una fórmula
 function FG(F,o={}){
- const X=fx(F),m=F.length,P=layoutF(m);
- const g=new G(X.lab.map(lit),X.E,P,{r:m<=3?25:m<=8?17:12,font:m<=3?17:m<=8?12:9,opp:(u,v)=>Math.floor(u/3)!==Math.floor(v/3),idx:m<=8,...o});
+ const X=fx(F),m=F.length,P=layoutF(m);vb(m<=4?"0 130 600 290":"0 0 600 440");
+ const g=new G(X.lab.map(lit),X.E,P,{r:m<=3?28:m<=8?20:15,font:m<=3?20:m<=8?14:10,opp:(u,v)=>Math.floor(u/3)!==Math.floor(v/3),idx:m<=4,...o});
  Object.assign(g,X,{F,m,n:nOf(F)});
- if(m<=8)F.forEach((_,j)=>T(g.root,P[3*j+2][0],P[3*j+2][1]-g.r-12,"C"+(j+1),14,"sv"));
+ if(m<=8)F.forEach((_,j)=>T(g.root,P[3*j+2][0],P[3*j+2][1]-g.r-13,"C"+(j+1),17,"sv tg"));
  g.tri=j=>[[3*j,3*j+1],[3*j,3*j+2],[3*j+1,3*j+2]];
  g.isTri=([u,v])=>Math.floor(u/3)===Math.floor(v/3);
  return g;
 }
 // el camino P5 del enunciado (vértices 1..5)
 const P5={lab:["1","2","3","4","5"],E:[[0,1],[1,2],[2,3],[3,4]],pos:[[100,320],[200,320],[300,320],[400,320],[500,320]]};
-const p5=a=>new G(P5.lab,P5.E,P5.pos,{a,r:28,font:22});
+const p5=a=>{vb("50 215 500 190");return new G(P5.lab,P5.E,P5.pos,{a,r:28,font:22})};
+// escribe dentro de cada vértice su valor en la relajación lineal
+const valores=(g,xs)=>g.V.forEach((v,i)=>{const t=v.querySelector(".lb");t.textContent=xs[i];t.setAttribute("font-size",g.r*.85)});
 
 function verifier(title,rows,a){
  const d=H(`<ul class="chk"><h3>${title}</h3>${rows.map(r=>`<li><span class="mk"></span><span>${r}</span></li>`).join("")}</ul>`,"",a);
@@ -348,18 +408,30 @@ function chartAG(c,r,a){
 // tiempo mediano de cada camino, en escala logarítmica; x es una función de la fila (n o m/n)
 const CAM={directo:["directo","var(--B)"],via_A:["por el grafo","#0B8F6A"]};
 const seg=t=>t<.1?t.toFixed(3):t<10?t.toFixed(2):t.toFixed(0);
-function chartT(R,x,ejex,a){
+function chartT(R,x,ejex,a,{alto=300,veces=false,marca=null}={}){
  const W=1000,X0=90,X1=820,Y0=300,Y1=24,xs=[...new Set(R.map(x))],lo=Math.floor(Math.log10(Math.min(...R.map(r=>r.t)))),hi=2;
- const px=v=>X0+(X1-X0)*(v-xs[0])/(xs.at(-1)-xs[0]||1),py=t=>Y0-(Y0-Y1)*(Math.log10(t)-lo)/(hi-lo);
- let s="";for(let e=lo;e<=hi;e++)s+=`<line x1="${X0}" y1="${py(10**e)}" x2="${X1}" y2="${py(10**e)}" stroke="var(--rule)" stroke-width="1"/><text x="${X0-34}" y="${py(10**e)}" font-size="16" fill="var(--mut)">${10**e>=1?10**e:(10**e).toFixed(-e)} s</text>`;
- s+=xs.map(v=>`<text x="${px(v)}" y="${Y0+20}" font-size="16" fill="var(--mut)">${v}</text>`).join("")+`<text x="${(X0+X1)/2}" y="${Y0+46}" font-size="17" fill="var(--ink)">${ejex}</text>`;
- s+=`<line x1="${X0}" y1="${py(60)}" x2="${X1}" y2="${py(60)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="8 6"/><text x="${X1+12}" y="${py(60)}" font-size="17" fill="var(--ink)" style="text-anchor:start">límite: 60 s</text>`;
- for(const [k,[nom,col]] of Object.entries(CAM)){const P=R.filter(r=>r.camino===k);
-  s+=`<polyline points="${P.map(r=>px(x(r)).toFixed(1)+","+py(r.t).toFixed(1)).join(" ")}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round"/>`+
-   P.map(r=>`<rect x="${px(x(r))-7}" y="${py(r.t)-7}" width="14" height="14" rx="${k==="directo"?7:2}" fill="${col}" stroke="#fff" stroke-width="2"><title>${nom}, ${ejex.split(" ")[0]} = ${x(r)}: ${seg(r.t)} s, ${r.resueltas} de 5 resueltas</title></rect>`).join("");
-  s+=`<text x="${px(x(P[1]))}" y="${py(P[1].t)-22}" font-size="18" fill="var(--ink)">${nom}</text>`}
- return H(`<svg viewBox="0 0 ${W} ${Y0+60}" style="width:100%;max-height:min(34vh,calc(100vh - 476px));display:block;background:var(--card);border:2px solid var(--rule);border-radius:14px" role="img" aria-label="Tiempo mediano de cada camino">${s}</svg>`,"",a);
+ const px=v=>X0+(X1-X0)*(v-xs[0])/(xs.at(-1)-xs[0]||1),py=t=>Y0-(Y0-Y1)*(Math.log10(t)-lo)/(hi-lo),de=k=>R.filter(r=>r.camino===k);
+ let s="";
+ if(marca)s+=`<rect x="${px(marca)-16}" y="${Y1}" width="32" height="${Y0-Y1}" fill="#F3E3C8"/>`;
+ for(let e=lo;e<=hi;e++)s+=`<line x1="${X0}" y1="${py(10**e)}" x2="${X1}" y2="${py(10**e)}" stroke="var(--rule)" stroke-width="1"/><text x="${X0-38}" y="${py(10**e)}" font-size="18" fill="var(--mut)">${10**e>=1?10**e:(10**e).toFixed(-e)} s</text>`;
+ s+=xs.map(v=>`<text x="${px(v)}" y="${Y0+20}" font-size="18" fill="var(--mut)">${v}</text>`).join("")+`<text x="${(X0+X1)/2}" y="${Y0+46}" font-size="19" fill="var(--ink)">${ejex}</text>`;
+ const al=v=>R.filter(r=>x(r)===v).every(r=>r.t>=60); // ¿los dos caminos llegan al límite?
+ s+=`<line x1="${X0}" y1="${py(60)}" x2="${X1}" y2="${py(60)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="8 6"/><text x="${X1+14}" y="${py(60)}" font-size="19" fill="var(--ink)" style="text-anchor:start">límite: 60 s</text>`;
+ if(al(xs.at(-1)))s+=`<text x="${X1+14}" y="${py(60)+26}" font-size="17" fill="var(--mut)" style="text-anchor:start">aquí, los dos</text>`;
+ // cuántas veces más tarda el grafo, solo donde ninguna mediana llegó al límite
+ if(veces)s+=xs.map(v=>{const [d,g]=["directo","via_A"].map(k=>de(k).find(r=>x(r)===v).t);if(d>=60||g>=60)return "";
+  return `<line x1="${px(v)}" y1="${py(d)}" x2="${px(v)}" y2="${py(g)}" stroke="var(--tri)" stroke-width="2.5" stroke-dasharray="3 5"/><text x="${px(v)+8}" y="${(py(d)+py(g))/2}" font-size="20" fill="var(--ink)" style="text-anchor:start">×${Number((g/d).toPrecision(2))}</text>`}).join("");
+ for(const [k,[nom,col]] of Object.entries(CAM)){const P=de(k);
+  s+=`<polyline points="${P.map(r=>px(x(r)).toFixed(1)+","+py(r.t).toFixed(1)).join(" ")}" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round"/>`+
+   P.map(r=>`<rect x="${px(x(r))-8}" y="${py(r.t)-8}" width="16" height="16" rx="${k==="directo"?8:2}" fill="${col}" stroke="#fff" stroke-width="2"><title>${nom}, ${ejex.split(" ")[0]} = ${x(r)}: ${seg(r.t)} s, ${r.resueltas} de 5 resueltas</title></rect>`).join("");
+  s+=`<text x="${px(x(P[1]))-(k==="directo"?0:16)}" y="${py(P[1].t)+(k==="directo"?25:-32)}" font-size="21" fill="${col}">${nom}</text>`}
+ return H(`<svg viewBox="0 0 ${W} ${Y0+60}" style="width:100%;max-height:calc(100vh - ${alto}px);display:block;background:var(--card);border:2px solid var(--rule);border-radius:14px" role="img" aria-label="Tiempo mediano de cada camino">${s}</svg>`,"",a);
 }
+const mn=r=>Math.trunc(100*r.m/r.n)/100; // m = round(razón·n): 256/60 se muestra como 4.26, igual que en el informe
+// resumen del experimento, calculado de D: nada escrito a mano
+const XP=(R=>{if(!R)return null;const ns=[...new Set(R.map(r=>r.n))],de=k=>ns.map(n=>R.find(r=>r.n===n&&r.camino===k)),d=de("directo"),g=de("via_A");
+ const tope=ns.filter((_,i)=>d[i].t>=60&&g[i].t>=60),llega=P=>Math.max(...P.filter(r=>r.resueltas>=3).map(r=>r.n)),falla=P=>P.find(r=>r.resueltas<5)?.n;
+ return {ns,de,tope,gana:ns.filter((n,i)=>!tope.includes(n)&&d[i].t<g[i].t).length,llega:{directo:llega(d),via_A:llega(g)},falla:{directo:falla(d),via_A:falla(g)}}})(D.experimento?.resumen);
 const verdict=(html,ok,a)=>H(html,"verdict "+(ok?"yes":"no"),a);
 function box(p,x,y,w,h,lines,cls=""){const g=E("g",{},p);E("rect",{x,y,width:w,height:h,rx:12,class:"bx "+cls},g);lines.forEach((s,i)=>T(g,x+w/2,y+h/2+(i-(lines.length-1)/2)*22,s,i?15:19,"sv"));return g}
 function arrow(p,d,label,lx,ly){const g=E("g",{},p);E("path",{d,class:"arr"},g);if(label)T(g,lx,ly,label,16,"al");return g}
@@ -373,10 +445,14 @@ function tablaB(F,a,anim){
 // ---------------- escenas ----------------
 const SI=D.si,NO=D.no;
 let SC=[
-{name:"Portada",simple:"Cambiamos un problema difícil por otro, una máquina resuelve el segundo y traducimos la respuesta de vuelta.",corto:[[0],[1],[2,3]],at:["X","FX","MILP","S","HS","OK","NO"],tok:"X",ref:"Proyecto Final · Par 1",idea:"Ida y vuelta: 3-SAT → Independent Set",
+{name:"Portada",simple:"Cambiamos un problema difícil por otro, una máquina resuelve el segundo y traducimos la respuesta de vuelta.",corto:[[0],[1,2],[4]],at:["X","FX","MILP","S","HS","OK","NO"],tok:"X",ref:"Proyecto Final · Par 1",idea:"Ida y vuelta: 3-SAT → Independent Set",
  note:"Nuestro par es el 1. No resolvemos 3-SAT directamente: lo traducimos a Independent Set, lo resolvemos con un programa entero en milp y traemos la respuesta de vuelta con h. El verificador de 3-SAT comprueba lo que regresa.",
+  guion:[
+  ["Julián","Hola. Somos Julián León y María Emilia Granda. Nuestro par es 3-SAT e Independent Set. Queremos resolver una fórmula de 3-SAT, pero no directamente: con f la convertimos en un grafo, y un programa entero resuelve ese grafo."],
+  ["Julián","Si el solver encuentra una solución S, h la trae de vuelta y nuestro verificador la revisa. Si el solver dice infactible, la fórmula es «no»."],
+  ["Julián","Nuestra tesis tiene dos partes. La primera: el viaje es correcto, y lo demostramos. La segunda: el desvío sale caro. Para resolver una fórmula grande, conviene ir directo."]],
  steps:[
- (c,a)=>{defs();H(`<p class="tagline">Proyecto Final · Par 1 · Julián León y María Emilia Granda · CMP-4007 Algoritmos Avanzados</p>`,"",a);
+ (c,a)=>{defs();vb("5 28 596 372");c.quien=()=>H(`<p class="tagline"><b>Julián León · María Emilia Granda</b>CMP-4007 Algoritmos Avanzados</p>`,"",a);c.quien();
   c.p=E("g",{class:a?"in":""},svg);
   box(c.p,15,40,160,74,["x","3-SAT (B)"],"bb");box(c.p,220,40,160,74,["f(x)","Independent Set (A)"],"ab");box(c.p,425,40,160,74,["programa entero","milp"],"mach");
   arrow(c.p,"M175 77H216","f",197,60);arrow(c.p,"M380 77H421");
@@ -387,19 +463,26 @@ let SC=[
   say("Si milp encuentra S (status 0), <b>h</b> lo trae de vuelta y verificador_B lo comprueba.",a)},
  (c,a)=>{const g=E("g",{class:a?"in":""},svg);box(g,425,330,160,64,["x es «no»"],"nob");arrow(g,"M585 77H597V362H589","status 2",548,300);
   say("Si milp dice infactible (status 2), x es «no».",a)},
- (c,a)=>H("Nosotros escribimos y demostramos <b>f</b>, el <b>programa entero</b>, <b>h</b> y los <b>dos verificadores</b>. El solver es lo único que no escribimos.","box sm",a)
+ (c,a)=>H("Nosotros escribimos y demostramos <b>f</b>, el <b>programa entero</b>, <b>h</b> y los <b>dos verificadores</b>. El solver es lo único que no escribimos.","box sm",a),
+ (c,a)=>{limpia();H("<p class='tagline'><b>Nuestra tesis</b></p>","",a);
+  H("<b>1. El viaje es correcto.</b><br>x es «sí» si y solo si f(x) es «sí», y h trae la solución de vuelta.","box a",a);
+  H("<b>2. El desvío sale caro.</b><br>Para resolver una fórmula grande, conviene el camino directo.","box b",a)}
  ]},
 
-{name:"Los problemas",simple:"En uno hay que cumplir todas las cláusulas. En el otro, elegir puntos que no estén unidos.",corto:[[0],[1],[2,3]],at:["X","FX"],tok:"X",ref:"Los dos problemas",idea:"B = 3-SAT y A = Independent Set",
+{name:"Los problemas",simple:"En uno hay que cumplir todas las cláusulas. En el otro, elegir puntos que no estén unidos.",corto:[[0],[1,2],[3]],at:["X","FX"],tok:"X",ref:"Los dos problemas",idea:"B = 3-SAT y A = Independent Set",
  note:"Los dos son problemas de decisión: la respuesta es sí o no. En 3-SAT cada cláusula tiene exactamente tres literales de variables distintas. En Independent Set buscamos k vértices sin aristas entre ellos.",
+  guion:[
+  ["Julián","Empecemos por los dos problemas. En 3-SAT damos verdadero o falso a cada variable. Cada cláusula necesita al menos un literal verdadero. Este ejemplo tiene tres variables y tres cláusulas."],
+  ["Julián","En Independent Set hay que escoger al menos k vértices, sin que una arista una a dos de ellos. Aquí, uno, tres y cinco cumplen con k igual a tres."],
+  ["Julián","Los dos problemas están en NP: si alguien nos da una respuesta, la revisamos rápido."]],
  steps:[
- (c,a)=>{const g=E("g",{class:a?"in":""},svg);SI.F.forEach((cl,j)=>T(g,300,50+j*42,`C${j+1} = (${cl.map(lit).join(" ∨ ")})`,24,"cl"));
+ (c,a)=>{vb("60 20 480 345");const g=E("g",{class:a?"in":""},svg);SI.F.forEach((cl,j)=>T(g,300,50+j*42,`C${j+1} = (${cl.map(lit).join(" ∨ ")})`,24,"cl"));
   H(`<b>B = 3-SAT.</b> Una fórmula con m cláusulas. Cada cláusula tiene exactamente 3 literales de variables distintas.<br>¿Hay una asignación que la satisfaga?`,"box sm b",a);
   say(`Ejemplo: n = ${SI.n} variables y m = ${SI.F.length} cláusulas.`,a)},
- (c,a)=>{c.g=p5(a);T(E("g",{},svg),300,250,"el camino P5 del enunciado",17,"al");
+ (c,a)=>{c.g=p5(a);vb("60 20 480 345");T(E("g",{},svg),300,250,"el camino P5 del enunciado",17,"al");
   H(`<b>A = Independent Set.</b> Un grafo G y un entero k.<br>¿Hay S con |S| ≥ k y sin aristas entre vértices de S?`,"box sm a",a)},
  (c,a)=>{seq(a,[0,2,4],250,v=>c.g.vc(v,"sel"));say("S = {1, 3, 5}: tres vértices y ninguna arista entre ellos. Con k = 3, la respuesta es <b>sí</b>.",a)},
- (c,a)=>say("La respuesta es <b>sí</b> (con un certificado) o <b>no</b>. N = número de vértices, |E| = número de aristas.",a)
+ (c,a)=>say("Los dos están en <b>NP</b>: una respuesta propuesta se revisa en tiempo polinomial.",a)
  ]},
 
 {name:"En NP",simple:"Encontrar una respuesta puede ser difícil; revisarla es rápido.",at:["FX","OK"],tok:"OK",ref:"1.1 · 2.1",idea:"A y B están en NP: los certificados se revisan rápido",
@@ -414,8 +497,13 @@ let SC=[
  (c,a)=>say("Costo: O(n + m). Entonces <b>B ∈ NP</b>.",a)
  ]},
 
-{name:"Programa de A",simple:"Cada vértice es un interruptor: 1 si lo elijo, 0 si no. Las reglas se escriben como desigualdades.",corto:[[0],[1],[2,3],[4,5]],at:["FX","MILP"],tok:"MILP",ref:"1.2",idea:"El programa entero de Independent Set",
+{name:"Programa de A",simple:"Cada vértice es un interruptor: 1 si lo elijo, 0 si no. Las reglas se escriben como desigualdades.",corto:[[0],[1,2],[3,4],[5]],at:["FX","MILP"],tok:"MILP",ref:"1.2",idea:"El programa entero de Independent Set",
  note:"Una variable 0/1 por vértice. Por cada arista, a lo sumo uno de sus extremos. Y al menos k en total. No hay objetivo: solo factibilidad. Son N variables y |E| + 1 restricciones.",
+  guion:[
+  ["Julián","¿Cómo resolvemos el grafo? Cada vértice es un interruptor: uno si lo elegimos, cero si no."],
+  ["Julián","Por cada arista, la suma de sus dos extremos es máximo uno: no pueden entrar los dos. Y la suma de todos tiene que llegar a k."],
+  ["Julián","Son N variables y una restricción por arista, más una. Es un tamaño polinomial. La respuesta se lee fácil: S son los vértices que valen uno."],
+  ["Julián","Pero al solver no le creemos. Con estado cero, redondeamos y verificamos nosotros. Estado dos es un «no». Cualquier otro, como el límite de tiempo, queda indeterminado."]],
  steps:[
  (c,a)=>{c.g=p5(a);c.g.V.forEach((_,i)=>c.g.mark(i,"x"+sub(i+1),-48,18));
   say("Una variable por vértice: x<sub>v</sub> ∈ {0, 1}.<br>x<sub>v</sub> = 1 significa «v está en S».",a)},
@@ -431,6 +519,9 @@ let SC=[
 
 {name:"Teorema 1.3",simple:"El programa no pierde ni inventa respuestas: sus soluciones son justo los conjuntos que buscamos.",corto:[[0],[1,2]],at:["FX","MILP"],tok:"MILP",ref:"1.3",full:true,idea:"Certificados de A = soluciones enteras factibles",
  note:"Las dos direcciones del teorema de la formulación. De un certificado sale una solución entera, y de una solución entera sale un certificado. La lectura es S = {v : x_v = 1}.",
+  guion:[
+  ["Julián","¿Por qué ese programa es correcto? Si tengo un conjunto independiente, pongo uno en sus vértices. Ninguna arista suma dos y el total llega a k."],
+  ["Julián","Al revés, si tengo una solución entera, escojo los vértices con uno. No hay dos unidos y son al menos k. Entonces el programa encuentra justo lo que buscamos. Ahora María Emilia explica la traducción."]],
  steps:[
  (c,a)=>H(`<span class="mk">⇒</span><div><b>De certificado a solución.</b> Sea S independiente con |S| ≥ k.<br>Pongo x<sub>v</sub> = 1 si v ∈ S, y 0 si no.<br>Cada arista tiene a lo sumo un extremo en S, así que: x<sub>u</sub> + x<sub>v</sub> ≤ 1.<br>Y además: Σ x<sub>v</sub> = |S| ≥ k.</div>`,"row",a),
  (c,a)=>H(`<span class="mk">⇐</span><div><b>De solución a certificado.</b> Sea x entera y factible.<br>Tomo S = {v : x<sub>v</sub> = 1}.<br>Por cada arista, x<sub>u</sub> + x<sub>v</sub> ≤ 1: no están los dos en S.<br>Y además: |S| = Σ x<sub>v</sub> ≥ k.</div>`,"row",a),
@@ -440,6 +531,11 @@ let SC=[
 
 {name:"Traducción f",simple:"El grafo pone las reglas: un literal por cláusula, y ninguna contradicción.",corto:[[0],[1],[2],[3,4]],at:["X","FX"],tok:"FX",ref:"2.2",key:true,idea:"f: un triángulo por cláusula y aristas entre opuestos",
  note:"f crea un vértice por cada aparición de literal, une los tres de cada cláusula en un triángulo, une cada x_i con cada ¬x_i y pone k = m. El grafo tiene 3m vértices y O(m²) aristas.",
+  guion:[
+  ["María Emilia","Volvamos a la fórmula. La traducción f crea un vértice por cada literal de cada cláusula. Con tres cláusulas, son nueve vértices."],
+  ["María Emilia","Los tres literales de una cláusula forman un triángulo. Así solo se puede escoger uno."],
+  ["María Emilia","Y unimos cada variable con su negación. Así no se escogen las dos a la vez."],
+  ["María Emilia","Pedimos k igual a m: un vértice por cláusula. Escogerlo es decir qué literal la hace verdadera. El grafo tiene tres m vértices y, como mucho, del orden de m cuadrado aristas: f es polinomial."]],
  steps:[
  (c,a)=>{c.g=FG(SI.F,{a});c.g.allV("hide");c.g.allE("hide");say(`x = ${fmtF(SI.F)}`,a);
   seq(a,[...c.g.lab.keys()],140,i=>c.g.vc(i,"hide",false));say(`Un vértice por cada literal de cada cláusula: 3m = <b>${c.g.N}</b> vértices.`,a)},
@@ -449,8 +545,12 @@ let SC=[
  (c,a)=>say("Idea: elegir un vértice de un triángulo es elegir <b>qué literal hace verdadera</b> esa cláusula.",a)
  ]},
 
-{name:"Ida ⇒",simple:"Si la fórmula tiene solución, el grafo también tiene la suya.",corto:[[0,1],[2],[3,4],[5]],at:["X","FX"],tok:"FX",ref:"2.3 · dirección ⇒",key:true,idea:"Ida: si x se satisface, f(x) tiene un independiente de tamaño m",
+{name:"Ida ⇒",simple:"Si la fórmula tiene solución, el grafo también tiene la suya.",corto:[[0,1],[2],[3,4,5]],at:["X","FX"],tok:"FX",ref:"2.3 · dirección ⇒",key:true,idea:"Ida: si x se satisface, f(x) tiene un independiente de tamaño m",
  note:"Tomo una asignación que satisface x. En cada cláusula elijo un literal verdadero. Quedan m vértices en triángulos distintos y sin opuestos, porque los dos serían verdaderos.",
+  guion:[
+  ["María Emilia","Primera dirección: si la fórmula tiene solución, el grafo también. Tomo una asignación que funciona. Los literales verdaderos tienen borde verde."],
+  ["María Emilia","En cada cláusula escojo un literal verdadero. Siempre hay uno, porque la asignación las cumple todas."],
+  ["María Emilia","Quedan en triángulos distintos. Y no hay opuestos, porque no pueden ser verdaderos los dos. Entonces es un conjunto independiente de tamaño m."]],
  steps:[
  (c,a)=>{c.g=FG(SI.F,{a});c.as=[false,false,true,true];say(`x se satisface, por ejemplo con ${asig(c.as,3)}.`,a)},
  (c,a)=>{c.g.lab.forEach((l,i)=>valor(c.as,l)&&c.g.vc(i,"tru"));say("Marco los literales verdaderos.",a)},
@@ -462,6 +562,12 @@ let SC=[
 
 {name:"Vuelta ⇐ y h",simple:"Si el grafo tiene solución, la fórmula también, y h dice cuál es.",corto:[[0],[1],[2],[3],[4,5]],at:["MILP","S","HS","OK"],tok:"HS",ref:"2.3 · dirección ⇐ · 2.4",key:true,idea:"Vuelta: de cualquier S de milp sale una asignación",
  note:"Este S lo devolvió milp de verdad. Cada triángulo admite a lo sumo uno de S y hay m triángulos, así que S tiene exactamente uno por cláusula. No puede tener x_i y ¬x_i. Entonces h da una asignación que satisface todas las cláusulas.",
+  guion:[
+  ["María Emilia","Ahora el regreso. Esta S la devolvió el solver. No la escogimos nosotros, así que h tiene que funcionar con cualquiera."],
+  ["María Emilia","En cada triángulo cabe máximo un vértice de S. Hay m triángulos y S tiene al menos m vértices. Entonces hay exactamente uno por cláusula."],
+  ["María Emilia","Además, S no puede tener una variable y su negación, porque las une una arista."],
+  ["María Emilia","Entonces h solo lee: si S tiene la variable, es verdadera; si tiene su negación, es falsa. Las que S no toca quedan en falso."],
+  ["María Emilia","Cada cláusula ya tiene un literal verdadero, y el verificador lo confirma. Solo usamos que S es independiente y tiene al menos m vértices. Por eso h sirve para toda S."]],
  steps:[
  (c,a)=>{c.g=FG(SI.F,{a});seq(a,SI.S,250,v=>c.g.vc(v,"sel"));
   say(`milp (scipy ${D.scipy}) devolvió <b>status ${SI.status}</b> y S = ${litS(c.g,SI.S)}.`,a)},
@@ -491,18 +597,22 @@ let SC=[
   say(`Las ${as.length} pasan verificador_B${ok?"":" (¡no todas!)"}. Dan ${d} asignaciones distintas: S distintas pueden dar la misma asignación. El argumento no depende de qué S devuelva milp.`,a)}
  ]},
 
-{name:"Caso NO",simple:"Cuando no hay solución, el programa entero lo detecta. Si se permiten medios valores, ya no.",corto:[[0],[1],[2],[3],[4,5]],at:["X","FX","MILP","NO"],tok:"NO",ref:"2.6 · 1.5",key:true,idea:"Caso «no»: milp dice infactible, pero la relajación no",
+{name:"Caso NO",simple:"Cuando no hay solución, el programa entero lo detecta. Si se permiten medios valores, ya no.",corto:[[0,1],[2],[4,5]],at:["X","FX","MILP","NO"],tok:"NO",ref:"2.6 · 1.5",key:true,idea:"Caso «no»: milp dice infactible, pero la relajación no",
  note:"Las ocho cláusulas posibles sobre tres variables: cada asignación viola exactamente una. milp devuelve status 2, así que x es «no». Pero la relajación lineal sí es factible: la programación lineal sola no decide 3-SAT.",
+  guion:[
+  ["María Emilia","¿Y cuando la respuesta es «no»? Estas son las ocho cláusulas posibles con tres variables. Cada asignación hace fallar una."],
+  ["María Emilia","El solver da estado dos: infactible. Si la fórmula tuviera solución, el grafo también la tendría. Entonces la fórmula es «no»."],
+  ["María Emilia","Y la programación lineal sola no alcanza. Con un medio en cada vértice cumple todas las reglas, pero no existen medios vértices. Por eso usamos programación entera. Ahora Julián muestra si vale la pena el desvío."]],
  steps:[
  (c,a)=>{c.g=FG(NO.F,{a});say(`x = las ${NO.F.length} cláusulas posibles sobre x₁, x₂, x₃.`,a)},
  (c,a)=>{const rows=todas(NO.n).map(as=>{const R=verB(NO.F,as),j=R.cl.findIndex(v=>!v);return `<tr><td>${[1,2,3].map(i=>as[i]?"V":"F").join(" ")}</td><td class="${j<0?"":"bad"}">${j<0?"ninguna":"C"+(j+1)+" = "+fmtF([NO.F[j]])}</td></tr>`});
   H(`<table class="t"><tr><th>x₁ x₂ x₃</th><th>cláusula que falla</th></tr>${rows.join("")}</table>`,"",a);
   say("Fuerza bruta: cada asignación viola una cláusula. x es «no».",a)},
  (c,a)=>{say(`f(x): ${NO.N} vértices, ${NO.E} aristas, k = ${NO.k}.<br>milp: <b>status ${NO.status}</b> (infeasible).`,a);verdict("status 2 → x es «no». Coincide con la fuerza bruta.",false,a)},
- (c,a)=>{NO.relajacion_x.forEach((v,i)=>c.g.V[i].querySelector(".lb").textContent=frac(v));const s=NO.relajacion_x.reduce((p,q)=>p+q,0);
+ (c,a)=>{valores(c.g,NO.relajacion_x.map(frac));const s=NO.relajacion_x.reduce((p,q)=>p+q,0);
   say(`Relajación lineal (x<sub>v</sub> ∈ [0, 1]): <b>status ${NO.relajacion_status}</b>, factible. Cada vértice muestra su x<sub>v</sub>. Σ x<sub>v</sub> = ${s.toFixed(1)} ≥ ${NO.k}.`,a)},
- (c,a)=>{c.g.V.forEach(v=>v.querySelector(".lb").textContent="½");
-  say(`Con todo en ½: cada arista ½ + ½ = 1 ≤ 1, y Σ = ${c.g.N/2} ≥ ${c.g.k}.<br>Pasa en toda f(x): Σ = 3m/2 ≥ m.`,a)},
+ (c,a)=>{valores(c.g,c.g.V.map(()=>"½"));
+  say(`Relajación lineal: cada x<sub>v</sub> puede ser una fracción. Con todo en ½, cada arista da ½ + ½ = 1 ≤ 1, y Σ = ${c.g.N/2} ≥ ${c.g.k}.<br>Pasa en toda f(x): Σ = 3m/2 ≥ m.`,a)},
  (c,a)=>verdict("La programación lineal sola dice «sí» a una fórmula «no». Por eso hace falta programación <b>entera</b>.",false,a)
  ]},
 
@@ -515,32 +625,54 @@ let SC=[
  (c,a)=>H("Evidencia, no demostración: las pruebas de corrección van escritas en el informe.","verdict wait",a)
  ]},
 
-{name:"Experimento",simple:"¿Conviene pasar por el grafo o ir directo? Se mide con las mismas fórmulas.",corto:[[0],[2],[3,4]],at:["X","FX","MILP"],tok:"MILP",ref:"3.1 – 3.4",full:true,idea:"Parte 3: ¿vale la pena el desvío?",
- note:"Comparamos el viaje por Independent Set con 3-SAT formulado directamente. La hipótesis se guardó con commit antes de medir. Primero decimos qué predijimos y por qué; después mostramos qué salió.",
+{name:"Experimento",simple:"¿Conviene pasar por el grafo o ir directo? Se mide con las mismas fórmulas.",corto:[[0],[2],[3],[4],[5]],at:["X","FX","MILP"],tok:"MILP",ref:"3.1 – 3.4",full:true,idea:"Parte 3: ¿vale la pena el desvío?",
+ note:"Comparamos el viaje por Independent Set con 3-SAT directo. La hipótesis se guardó con commit antes de medir. Primero decimos qué predijimos y por qué; después mostramos qué salió.",
+  guion:[
+  ["Julián","El viaje funciona. Pero, ¿vale la pena? El otro camino es directo: escribir la fórmula como programa entero, sin pasar por el grafo. Con cien variables, el directo usa cien; el grafo, mil doscientas setenta y ocho."],
+  ["Julián","Antes de medir escribimos nuestra hipótesis: el directo será más rápido en todos los tamaños y llegará más lejos. Por tres razones: el grafo es más grande, sus ramas dejan mucho por decidir y tiene soluciones repetidas."],
+  ["Julián","Esto salió. Cada línea hacia arriba es diez veces más tiempo. Con veinte variables, el grafo tarda unas ciento ochenta veces más. Con ochenta, unas seis mil."],
+  ["Julián","¿Hasta dónde llegan en sesenta segundos? Cada punto es una fórmula resuelta. El directo llega a ciento cincuenta variables y el grafo a ochenta. En doscientos los dos tocan el límite: ahí no hay ganador en tiempo. Ahora María Emilia cuenta en qué acertamos."],
+  ["María Emilia","También preguntamos qué fórmulas son las más difíciles. Esperábamos un pico cerca de cuatro punto veintiséis cláusulas por variable. Se cumplió en parte: ahí se vuelve difícil, pero después el directo ya no baja."]],
  steps:[
  (c,a)=>{H(`<b>Directo (3.1):</b> y<sub>i</sub> ∈ {0, 1} por variable y, por cláusula, Σ (literales verdaderos) ≥ 1.<br>n variables y m restricciones.`,"box sm",a);
-  H(`<b>Por A:</b> 3m variables y |E| + 1 restricciones.`,"box sm",a)},
- (c,a)=>H(`<table class="t"><tr><th>n</th><th>m</th><th>directo: var.</th><th>directo: restr.</th><th>por A: var.</th><th>por A: restr. (media)</th></tr>${D.tamanos.map(r=>`<tr><td>${r.n}</td><td>${r.m}</td><td>${r.directo_var}</td><td>${r.directo_res}</td><td>${r.viaA_var}</td><td>${r.viaA_res}</td></tr>`).join("")}</table><p class="src">Mismas instancias que el experimento: semilla 2026, m = round(4.26·n), 5 por tamaño.</p>`,"",a),
- (c,a)=>{side.innerHTML="";
+  H(`<b>Por el grafo:</b> 3m variables y |E| + 1 restricciones.`,"box sm",a);
+  const r=D.tamanos.find(r=>r.n===100),b=(tit,d,g)=>`<h3>${tit}</h3>`+[["directo",d],["via_A",g]].map(([k,v])=>`<span>${CAM[k][0]}</span><div><i style="width:${80*v/g}%;background:${CAM[k][1]}"></i>${v}</div>`).join("");
+  H(`<div class="bars"><h3 style="color:var(--ink)">La misma fórmula con n = ${r.n} y m = ${r.m}</h3>${b("variables",r.directo_var,r.viaA_var)}${b("restricciones (media)",r.directo_res,r.viaA_res)}</div>`,"",a)},
+ (c,a)=>H(`<table class="t"><tr><th>n</th><th>m</th><th>directo: var.</th><th>directo: restr.</th><th>por el grafo: var.</th><th>por el grafo: restr. (media)</th></tr>${D.tamanos.map(r=>`<tr><td>${r.n}</td><td>${r.m}</td><td>${r.directo_var}</td><td>${r.directo_res}</td><td>${r.viaA_var}</td><td>${r.viaA_res}</td></tr>`).join("")}</table><p class="src">Mismas instancias que el experimento: semilla 2026, m = round(4.26·n), 5 por tamaño.</p>`,"",a),
+ (c,a)=>{limpia();
   H(`<b>Hipótesis, escrita antes de medir:</b> el camino directo será más rápido en todos los tamaños y llegará a un n mayor en 60 s.`,"box",a);
   H(`<b>Más grande.</b> El grafo usa 3m variables y una regla por arista. El directo usa n y m.`,"box sm a",a);
   H(`<b>Ramas disparejas.</b> En el grafo, no elegir un vértice dice muy poco: esa rama deja casi todo por decidir.`,"box sm a",a);
   H(`<b>Soluciones repetidas.</b> Una misma asignación se escribe como muchos conjuntos S. El solver repite trabajo en los «no».`,"box sm a",a)},
- (c,a)=>{side.innerHTML="";const R=D.experimento?.resumen;if(!R){H("Pendiente: correr <b>make experimento</b> y luego <b>make demo</b>.","verdict wait",a);return}
-  chartT(R,r=>r.n,"n (variables de la fórmula)",a);H(`<p class="src">Tiempo mediano de 5 fórmulas por tamaño. Cada marca del eje es 10 veces la anterior.</p>`,"",a)},
- (c,a)=>{const R=D.experimento?.resumen;if(!R)return;const ns=[...new Set(R.map(r=>r.n))],d=k=>ns.map(n=>R.find(r=>r.n===n&&r.camino===k));
-  H(`<table class="t"><tr><th>resueltas en 60 s</th>${ns.map(n=>`<th>n = ${n}</th>`).join("")}</tr>${Object.keys(CAM).map(k=>`<tr><td><b>${CAM[k][0]}</b></td>${d(k).map(r=>`<td class="${r.resueltas<3?"bad":""}">${r.resueltas} de 5</td>`).join("")}</tr>`).join("")}</table>`,"",a);
-  const tope=ns.filter((n,i)=>d("directo")[i].t>=60&&d("via_A")[i].t>=60),g=ns.filter((n,i)=>!tope.includes(n)&&d("directo")[i].t<d("via_A")[i].t).length;
-  H(`El directo fue más rápido en <b>${g} de ${ns.length}</b> tamaños.${tope.length?` En n = ${tope.join(", ")}, los dos tiempos medianos llegan al límite.`:""}`,"verdict yes",a)},
- (c,a)=>{side.innerHTML="";const R=D.experimento?.proporcion;if(!R){H("Pendiente: correr <b>make proporcion</b> y luego <b>make demo</b>.","verdict wait",a);return}
-  say("<b>H2:</b> con n = 60, ¿lo más difícil está cerca de m/n = 4.26?",a);chartT(R,r=>+(r.m/r.n).toFixed(2),"m/n (cláusulas por variable)",a);
-  say("Salió en parte: se vuelve difícil cerca de 4.26. Pero el tiempo del directo ya no baja, y el grafo solo baja en m/n = 6.",a)},
- (c,a)=>{side.innerHTML="";const R=(D.experimento?.h3||[]).filter(r=>r.si&&r.no);if(!R.length)return;
+ (c,a)=>{limpia();const R=D.experimento?.resumen;if(!R){H("Pendiente: correr <b>make experimento</b> y luego <b>make demo</b>.","verdict wait",a);return}
+  chartT(R,r=>r.n,"n (variables de la fórmula)",a,{veces:true});H(`<p class="src">Tiempo mediano de 5 fórmulas por tamaño. Cada marca del eje es 10 veces la anterior. <b>×</b> = cuántas veces más tarda el grafo.</p>`,"",a)},
+ (c,a)=>{if(!XP)return;limpia();const pts=k=>`<span class="pts">${"<i class='on'></i>".repeat(k)}${"<i></i>".repeat(5-k)}</span>`;
+  H(`<b>¿Hasta qué n llega cada camino en 60 s?</b> Cuenta si resuelve al menos 3 de las 5 fórmulas.`,"line new",a);
+  H(`<table class="t res"><tr><th>n</th>${XP.ns.map(n=>`<th>${n}</th>`).join("")}</tr>${Object.keys(CAM).map(k=>`<tr style="color:${CAM[k][1]}"><td><b>${CAM[k][0]}</b></td>${XP.de(k).map(r=>`<td class="${r.resueltas<3?"":"tp"}">${pts(r.resueltas)}</td>`).join("")}</tr>`).join("")}</table>`,"",a);
+  H(`<div class="duo">${Object.keys(CAM).map(k=>`<div class="card" style="border-color:${CAM[k][1]}"><b class="n" style="color:${CAM[k][1]}">n = ${XP.llega[k]}</b>${CAM[k][0]}</div>`).join("")}</div>`,"",a);
+  H(`El directo fue más rápido en <b>${XP.gana} de ${XP.ns.length}</b> tamaños.${XP.tope.length?` En n = ${XP.tope.join(", ")} los dos llegan al límite: <b>no hay ganador en tiempo</b>.`:""}`,"line new",a)},
+ (c,a)=>{limpia();const R=D.experimento?.proporcion;if(!R){H("Pendiente: correr <b>make proporcion</b> y luego <b>make demo</b>.","verdict wait",a);return}
+  say("<b>H2.</b> Con n = 60, esperábamos un pico cerca de m/n = 4.26 y que bajara a los dos lados.",a);chartT(R,mn,"m/n (cláusulas por variable)",a,{alto:450,marca:4.26});
+  say("<b>En parte.</b> Se vuelve difícil cerca de 4.26. Después, el directo ya no baja y el grafo solo baja en m/n&nbsp;=&nbsp;6.",a)},
+ (c,a)=>{limpia();const R=(D.experimento?.h3||[]).filter(r=>r.si&&r.no);if(!R.length)return;
   say("<b>H3:</b> ¿un «no» cuesta más que un «sí» del mismo tamaño? Medianas, solo donde hubo de los dos.",a);
   H(`<table class="t"><tr><th>n</th><th>camino</th><th>«sí»: s</th><th>«no»: s</th><th>«sí»: nodos</th><th>«no»: nodos</th></tr>${R.map(r=>`<tr><td>${r.n}</td><td>${CAM[r.camino][0]}</td><td>${seg(r.si.t)}</td><td>${seg(r.no.t)}</td><td>${r.si.nodos}</td><td>${r.no.nodos}</td></tr>`).join("")}</table>`,"",a)}
  ]},
 
-{name:"Extra: AG",simple:"Otra forma de buscar en el grafo: mejorar candidatos generación tras generación.",corto:[[0],[1],[4]],at:["FX","S","HS","OK"],tok:"S",ref:"Extra · algoritmo genético",idea:"Un algoritmo genético en A, de vuelta a B",
+{name:"¿Acertamos?",simple:"Comparamos lo que escribimos antes de medir con lo que salió.",corto:[[0,1]],at:["X","FX","MILP"],tok:"MILP",ref:"3.4",full:true,idea:"Qué predijimos y qué salió",
+ note:"Tabla 9 del informe. Lo principal se cumplió. H2 se cumplió solo en parte. El directo resolvió todas hasta n = 150, más de lo que esperábamos (creíamos que fallaría en 100–150). H3 se cumple en las medianas; por el grafo solo se puede comparar en n = 20 y 40.",
+ guion:[
+  ["María Emilia","En resumen: el directo ganó en seis de siete tamaños; el séptimo no se puede comparar. Llegó más lejos, incluso más de lo que esperábamos. El pico se cumplió en parte. Y un «no» costó más que un «sí» en las medianas que pudimos comparar."]],
+ steps:[
+ (c,a)=>{if(!XP)return;const f=(m,cl,p,s)=>H(`<span class="mk">${m}</span><div>${p}<small>${s}</small></div>`,"row "+cl,a);
+  f("≈","par","El directo es más rápido en todos los tamaños.",`<b>En ${XP.gana} de ${XP.ns.length}.</b> En n = ${XP.tope.join(", ")} los dos llegan al límite: no se puede comparar.`);
+  f("✓","","El directo llega a un n mayor.",`<b>Sí: n = ${XP.llega.directo} contra n = ${XP.llega.via_A}.</b> El directo aguantó más de lo que esperábamos.`)},
+ (c,a)=>{const f=(m,cl,p,s)=>H(`<span class="mk">${m}</span><div>${p}<small>${s}</small></div>`,"row "+cl,a);
+  f("≈","par","H2. El pico está cerca de m/n = 4.26 y baja a los dos lados.","<b>En parte.</b> Ahí se vuelve difícil, pero el tiempo del directo no vuelve a bajar.");
+  f("✓","","H3. Un «no» cuesta más que un «sí».","<b>Sí, en las medianas.</b> Por el grafo solo se puede comparar en n = 20 y 40.")}
+ ]},
+
+{name:"Extra: AG",simple:"Otra forma de buscar en el grafo: mejorar candidatos generación tras generación.",at:["FX","S","HS","OK"],tok:"S",ref:"Extra · algoritmo genético",idea:"Un algoritmo genético en A, de vuelta a B",
  note:"El AG busca; no demuestra. Lo que devuelve pasa por los mismos verificadores, y lo comparamos con el máximo exacto de milp. Nunca puede decir «no».",
  steps:[
  (c,a)=>{chartAG(c,null,a);H(`Cada individuo es un vector x ∈ {0,1}<sup>N</sup>: el mismo x<sub>v</sub> del programa entero.`,"box sm a",a);
@@ -559,14 +691,14 @@ let SC=[
   say(`n = ${r.n}, m = ${r.m}: el AG se estanca en |S| = ${r.S}.`,a);
   say(`milp sabe que α = ${r.alfa}. h(S) satisface ${r.sat} de ${r.m} cláusulas: no basta.`,a);
   later(a,600,()=>H(`Resultado: <b>indeterminado</b>. El AG no puede decir «no»; esta fórmula ${r.alfa===r.m?"sí es satisfacible":"tampoco tiene"}.`,"verdict wait",a))},
- (c,a)=>{const R=D.ag.resumen;stage.className="full";side.innerHTML="";
+ (c,a)=>{const R=D.ag.resumen;stage.className="full";limpia();
   if(!R){H("Pendiente: correr <b>make ag</b> y luego <b>make demo</b>.","verdict wait",a);return}
   const t=R.reduce((s,r)=>s+r.total,0),o=R.reduce((s,r)=>s+r.optimo,0);
   H(`<div class="counter"><b>${o} / ${t}</b><span>instancias donde el AG llegó al máximo exacto</span><span class="f">Semilla 2026, m = round(4.26·n), 5 por tamaño. Siempre pasa verificador_A; nunca supera a α.</span></div>`,"",a);
   H(`<table class="t"><tr><th>n</th><th>AG = α</th><th>«sí» certificado</th><th>s AG (media)</th><th>s milp α (media)</th></tr>${R.map(r=>`<tr><td>${r.n}</td><td>${r.optimo} / ${r.total}</td><td>${r.si}</td><td>${r.seg_ag}</td><td>${r.seg_milp}</td></tr>`).join("")}</table><p class="src">Salida de make ag (resultados/ag.csv).</p>`,"",a)}
  ]},
 
-{name:"Conclusión",simple:"Ida, solver y vuelta: cada pieza tiene su demostración.",corto:[[0,1],[2,3],[4]],at:["X","FX","MILP","S","HS","OK","NO"],tok:"OK",ref:"Cierre",full:true,idea:"resolver_B(x) = h(resolver_A(f(x)))",
+{name:"Las piezas",simple:"Ida, solver y vuelta: cada pieza tiene su demostración.",at:["X","FX","MILP","S","HS","OK","NO"],tok:"OK",ref:"Cierre",full:true,idea:"resolver_B(x) = h(resolver_A(f(x)))",
  note:"Cerramos con las piezas demostradas. A y B están en NP, el programa es correcto en las dos direcciones, f es polinomial y correcta, y h funciona para cualquier solución.",
  steps:[
  (c,a)=>H(`<span class="mk">✓</span><div><b>A y B en NP</b>: verificadores en O(|S| + |E|) y O(n + m).</div>`,"row",a),
@@ -576,14 +708,36 @@ let SC=[
  (c,a)=>{H("resolver_B(x) = h(resolver_A(f(x)))","eq",a);H(`<p class="src">Reducción: Dasgupta, Papadimitriou y Vazirani, <i>Algorithms</i>, §8.3, págs. 263–265.</p>`,"",a)}
  ]},
 
+{name:"Límites",simple:"Medimos en unas condiciones. Con otras, los números cambian.",corto:[[0]],at:["X","FX","MILP"],tok:"MILP",ref:"3.4 · amenazas a la validez",full:true,idea:"¿Qué tan firme es este resultado?",
+ note:"Las cuatro amenazas a la validez del informe: generador, pocas fórmulas, otra máquina y otro solver. La conclusión vale para fórmulas al azar con esa proporción, no para cualquier fórmula.",
+ guion:[
+  ["María Emilia","¿Qué tan firme es esto? Vale para fórmulas al azar, cerca del punto difícil. Son solo cinco por tamaño, y otras cinco cambian mucho: con sesenta variables, el grafo pasó de diez a cincuenta y dos segundos. Otra máquina cambiaría los tiempos; creemos que no el ganador. Con otro solver no lo podemos asegurar."]],
+ steps:[
+ (c,a)=>{if(!XP||!D.experimento.proporcion)return;const t1=XP.de("via_A").find(r=>r.n===60).t,p=D.experimento.proporcion.find(r=>r.camino==="via_A"&&r.m===256).t,k=(t,s)=>`<div class="card"><b class="t">${t}</b>${s}</div>`;
+  H(`<div class="duo">${k("El generador","Fórmulas al azar con m/n = 4.26, cerca del umbral: no son fáciles. La conclusión no vale para cualquier fórmula.")}${k("Solo 5 fórmulas por punto",`Con n = 60, en dos corridas, el grafo tardó <b>${t1.toFixed(2)} s</b> y <b>${p.toFixed(2)} s</b>. El directo ganó en las dos.`)}${k("Otra máquina","Cambian los tiempos. Creemos que no cambia el ganador: la diferencia es muy grande.")}${k("Otro solver","Solo medimos con HiGHS. No podemos asegurar lo mismo con otro.")}</div>`,"",a)}
+ ]},
+
+{name:"Conclusión",simple:"El viaje es correcto. Para resolver una fórmula grande, no es el camino más corto.",corto:[[0],[1],[2]],at:["X","FX","MILP","S","HS","OK","NO"],tok:"OK",ref:"3.4 · cierre",full:true,idea:"Conclusión: el viaje funciona, pero conviene ir directo",
+ note:"La hipótesis se cumplió en lo principal. El desvío muestra que Independent Set es al menos tan difícil como 3-SAT (DPV §8.2, pág. 260). Reducción: DPV §8.3, págs. 263–265.",
+ guion:[
+  ["María Emilia","Volvamos a la tesis. Para resolver una fórmula grande conviene el camino directo: fue más rápido en seis de siete tamaños y llegó más lejos."],
+  ["Julián","Pero el desvío enseña algo: Independent Set es al menos tan difícil como 3-SAT. Con un algoritmo rápido para Independent Set, f y h nos darían uno para 3-SAT."],
+  ["Julián","Ese es el viaje completo: f, programa entero y h. Gracias. Ahora lo corremos en vivo con la fórmula que nos den."]],
+ steps:[
+ (c,a)=>XP&&H(`<b>Para una fórmula grande, conviene el camino directo.</b><br>Fue más rápido en ${XP.gana} de ${XP.ns.length} tamaños y llegó hasta n = ${XP.llega.directo}; el grafo, hasta n = ${XP.llega.via_A}.`,"box b",a),
+ (c,a)=>{H("<b>El desvío muestra que Independent Set es al menos tan difícil como 3-SAT.</b>","box a",a);
+  H(`<div class="flow"><span>un algoritmo rápido para<br>Independent Set</span><em>— con f y h →</em><span class="b">un algoritmo rápido para<br>3-SAT</span></div>`,"",a)},
+ (c,a)=>{H("resolver_B(x) = h(resolver_A(f(x)))","eq",a);H(`<p class="src">Reducción: Dasgupta, Papadimitriou y Vazirani, <i>Algorithms</i>, §8.3, págs. 263–265.</p>`,"",a)}
+ ]},
+
 {name:"Laboratorio",simple:"Toquen vértices y vean al instante si su elección sirve.",at:["X","FX","MILP","S","HS","OK","NO"],tok:"X",ref:"Pruébenlo",key:true,idea:"Laboratorio: arma tu propio S",
  note:"Escriban una fórmula, toquen vértices para armar S y el verificador responde en vivo. La búsqueda de este botón es fuerza bruta en el navegador. En la demo en vivo se usa milp con la app.",
  steps:[
  (c,a)=>{
-  const ui=H(`<textarea rows="3" aria-label="Fórmula">${SI.F.map(cl=>cl.join(" ")).join("\n")}</textarea>
+  const ui=H(`<textarea rows="3" aria-label="Fórmula" style="font-size:17px;padding:6px 10px">${SI.F.map(cl=>cl.join(" ")).join("\n")}</textarea>
    <div class="btns" style="margin-top:6px"><button data-x="d">Dibujar</button><button data-x="si">Ejemplo «sí»</button><button data-x="no">Ejemplo «no»</button><button data-x="r">Al azar</button></div>`,"",a);
   laboratorio(c,a);
-  const q=H(`<div class="btns"><button id="lbus">Buscar S (fuerza bruta)</button><button id="lclr">Limpiar S</button></div><p class="hint" style="margin-top:4px">Toca vértices para meterlos o sacarlos de S. En la demo en vivo se usa milp (make app).</p>`,"",a);
+  const q=H(`<div class="btns"><button id="lbus">Buscar S (fuerza bruta)</button><button id="lclr">Limpiar S</button></div>`,"",a);
   const ta=ui.querySelector("textarea");
   const build=()=>{let F;try{F=parseF(ta.value)}catch(e){c.info.textContent="Fórmula inválida: "+e.message;return}
    if(F.length>8){c.info.textContent=`Tiene ${F.length} cláusulas; para dibujar, máximo 8.`;return}
@@ -667,9 +821,9 @@ function escenasViaje(V){
   note:"Estado 2: f(x) no tiene independiente de tamaño m, así que x es «no». La relajación lineal del mismo programa sí es factible.",
   steps:[
   (c,a)=>{gr(c,a);verdict("status 2 → x es «no».",false,a);if(fb)say(fb,a)},
-  (c,a)=>{const x=V.relajacion_x;if(c.g&&x)x.forEach((v,i)=>c.g.V[i].querySelector(".lb").textContent=frac(v));
+  (c,a)=>{const x=V.relajacion_x;if(c.g&&x)valores(c.g,x.map(frac));
    say(`Relajación lineal (x<sub>v</sub> ∈ [0, 1]): <b>status ${V.relajacion_status}</b>${V.relajacion_status===0?", factible":""}.${x?` Σ x<sub>v</sub> = ${x.reduce((p,q)=>p+q,0).toFixed(2)} ≥ ${V.k}.`:""}${c.g?" Cada vértice muestra su x<sub>v</sub>.":""}`,a)},
-  (c,a)=>{if(c.g)c.g.V.forEach(v=>v.querySelector(".lb").textContent="½");say(`Con todo en ½: cada arista ½ + ½ = 1 ≤ 1, y Σ = 3m/2 = ${V.N/2} ≥ ${V.k}.`,a)},
+  (c,a)=>{if(c.g)valores(c.g,c.g.V.map(()=>"½"));say(`Con todo en ½: cada arista ½ + ½ = 1 ≤ 1, y Σ = 3m/2 = ${V.N/2} ≥ ${V.k}.`,a)},
   (c,a)=>verdict("La programación lineal sola dice «sí» a una fórmula «no». Hace falta programación <b>entera</b>.",false,a)
   ]});
  L.push({name:"Resultado",at:V.estado==="si"?["X","FX","MILP","S","HS","OK"]:["X","FX","MILP","NO"],tok:V.estado==="si"?"OK":V.estado==="no"?"NO":"MILP",ref:"Cierre",full:true,
@@ -682,35 +836,35 @@ function escenasViaje(V){
   if(m<=8)L.push({name:"Laboratorio",at:["X","FX","MILP","S","HS","OK","NO"],tok:"S",ref:"Pruébenlo",key:true,idea:"Laboratorio: armen su propio S",
   note:"Toquen vértices para meterlos o sacarlos de S; los verificadores responden en vivo. «S de milp» pone la solución que devolvió el solver.",
   steps:[(c,a)=>{laboratorio(c,a);
-   const q=H(`<div class="btns">${V.estado==="si"?'<button data-s="milp">S de milp</button>':""}<button data-s="">Limpiar S</button></div><p class="hint" style="margin-top:4px">Toquen vértices para meterlos o sacarlos de S.</p>`,"",a);
+   const q=H(`<div class="btns">${V.estado==="si"?'<button data-s="milp">S de milp</button>':""}<button data-s="">Limpiar S</button></div>`,"",a);
    c.build(V.F);q.onclick=e=>{const b=e.target.closest("button");if(!b)return;c.S=new Set(b.dataset.s?V.S:[]);c.render()}}]});
  return L;
 }
 // Recorrido corto (para exponer): sc.corto agrupa los pasos de la versión completa, un grupo por clic.
 // Las escenas sin «corto» son apéndice: solo salen en la versión completa. Nada se duplica ni se borra.
-const agrupar=(sc,g)=>(c,a)=>{const n0=side.children.length;g.forEach(i=>sc.steps[i](c,a));
- const h=[...side.children];h.slice(n0).forEach(e=>e.classList.contains("line")&&e.classList.add("new"));
- // si no cabe, se ocultan primero los textos más viejos: lo actual siempre se lee entero
- for(const e of h.slice(0,n0)){if(side.scrollHeight<=side.clientHeight+12)break;e.classList.add("viejo")}};
-const COMPLETA=VIAJE?escenasViaje(VIAJE):SC,CORTA=COMPLETA.filter(sc=>sc.corto).map(sc=>({...sc,steps:sc.corto.map(g=>agrupar(sc,g))}));
+const agrupar=(sc,g)=>(c,a)=>{const n0=N0=side.children.length;g.forEach(i=>sc.steps[i](c,a));
+ [...side.children].slice(N0?n0:0).forEach(e=>e.classList.contains("line")&&e.classList.add("new"))};
+const BASE=VIAJE?escenasViaje(VIAJE):SC,
+ COMPLETA=BASE.map(sc=>({...sc,steps:sc.steps.map((_,i)=>agrupar(sc,[i]))})),
+ CORTA=BASE.filter(sc=>sc.corto).map(sc=>({...sc,steps:sc.corto.map(g=>agrupar(sc,g))}));
 let corta=!VIAJE&&!location.hash.startsWith("#t");
 SC=corta?CORTA:COMPLETA;
 
 // ---------------- mapa de ruta ----------------
-const RP={X:[70,44],FX:[380,44],MILP:[690,44],S:[690,94],HS:[380,94],OK:[70,94],NO:[930,69]};
+const RP={X:[75,17,126],FX:[365,17,200],MILP:[668,17,206],S:[668,49,60],HS:[365,49,80],OK:[95,49,166],NO:[932,33,116]}; // x, y, ancho
 const RL={X:"x · 3-SAT",FX:"f(x) · Independent Set",MILP:"programa entero (milp)",S:"S",HS:"h(S)",OK:"verificador_B ✓",NO:"x es «no»"};
-const RS=[["X","FX","ida","f","M70 44H380",225,30],["FX","MILP","ida","resolver_A","M380 44H690",535,30],["MILP","S","vta","status 0","M690 44C775 44 775 94 690 94",790,69],
- ["S","HS","vta","h","M690 94H380",535,80],["HS","OK","vta","verifica","M380 94H70",225,80],["MILP","NO","nob","status 2","M690 44C830 44 830 69 930 69",860,40]];
-const rt=$("#rt");rt.setAttribute("viewBox","0 0 1000 130");
+const RS=[["X","FX","ida","f","M75 17H365",202,17],["FX","MILP","ida","resolver_A","M365 17H668",515,17],["MILP","S","vta","status 0","M768 20C822 20 822 49 780 49H668",744,49],
+ ["S","HS","vta","h","M668 49H365",522,49],["HS","OK","vta","verifica","M365 49H95",252,49],["MILP","NO","nob","status 2","M768 14H850C868 14 862 33 880 33",822,14]];
+const rt=$("#rt");
 const RE={};
-for(const [p,q,cls,lab,d,lx,ly] of RS){RE[p+q]=[E("path",{d,class:"trk "+cls},rt),T(rt,lx,ly,lab,14,"eg")]}
+for(const [p,q,cls,lab,d,lx,ly] of RS){RE[p+q]=[E("path",{d,class:"trk "+cls},rt),T(rt,lx,ly,lab,13,"eg")]}
 const RN={};
-for(const k in RP){const g=E("g",{class:"st"},rt),[x,y]=RP[k];E("circle",{cx:x,cy:y,r:11},g);T(g,x,k==="NO"?y+24:y<60?y-26:y+26,RL[k],15);RN[k]=g}
-const tok=E("circle",{id:"tok",r:7,cx:0,cy:0},rt);
+for(const k in RP){const g=E("g",{class:"st"},rt),[x,y,w]=RP[k];E("rect",{x:x-w/2,y:y-13,width:w,height:26,rx:13},g);T(g,x+4,y,RL[k],13.5);RN[k]=g}
+const tok=E("circle",{id:"tok",r:6,cx:0,cy:0},rt);
 function route(sc){const on=new Set(sc.at);
  for(const k in RN)RN[k].classList.toggle("on",on.has(k));
  for(const [p,q] of RS){const lit=on.has(p)&&on.has(q);RE[p+q][0].classList.toggle("lit",lit);RE[p+q][1].classList.toggle("lit",lit)}
- const [x,y]=RP[sc.tok];tok.style.transform=`translate(${x}px,${y}px)`}
+ const [x,y,w]=RP[sc.tok];tok.style.transform=`translate(${x-w/2+3}px,${y}px)`}
 
 // ---------------- navegación ----------------
 const prog=$("#prog"),notes=$("#notes");
@@ -724,9 +878,11 @@ function cambiarModo(){if(VIAJE)return;
  let i=COMPLETA.indexOf(sc);while(!COMPLETA[i].corto)i--;
  const g=COMPLETA[i].corto,k=COMPLETA[i]===sc?g.findIndex(x=>x.at(-1)>=paso):g.length-1;
  go(CORTA.findIndex(x=>x.name===COMPLETA[i].name),k<0?g.length-1:k,false)}
+// segundos estimados de un paso: 130 palabras por minuto, más un respiro por clic
+const segs=s=>Math.round(s.split(/\s+/).length/130*60+1.5);
 function go(s,step,a){
  gen++;S=s;ST=step;const sc=SC[s];a=a&&!RM.matches;
- idea.textContent=sc.idea;$("#simple").textContent=sc.simple||"";$("#simple").hidden=!sc.simple;$("#eyebrow").textContent=sc.ref;route(sc);svg.innerHTML="";svg.onclick=null;side.innerHTML="";
+ idea.textContent=sc.idea;$("#simple").textContent=sc.simple||"";$("#simple").hidden=!sc.simple;$("#eyebrow").textContent=/^\d/.test(sc.ref)?"Informe "+sc.ref:sc.ref;route(sc);svg.innerHTML="";vb("0 0 600 440");svg.onclick=null;limpia();
  stage.className=sc.full?"full":"";$("#key").hidden=!sc.key;
  const c={};
  // Los pasos ya vistos se reconstruyen sin transiciones: si no, sus marcas y colores se
@@ -742,7 +898,9 @@ function go(s,step,a){
  $("#count").textContent=`Escena ${s+1} de ${SC.length} · paso ${step+1} de ${sc.steps.length}`;
  $("#prev").disabled=s===0&&step===0;
  $("#next").disabled=s===SC.length-1&&step===sc.steps.length-1;
- notes.innerHTML=`<b>${sc.name}.</b> ${sc.note}`;
+ // notas: en la corta, quién habla y qué dice en este clic; en la completa, además, el resumen de la escena
+ const gi=!sc.guion?-1:corta?step:sc.corto.findIndex(g=>g.at(-1)>=step),gu=sc.guion?.[gi];
+ notes.innerHTML=gu?`<b>${gu[0]} · unos ${segs(gu[1])} s.</b> ${gu[1]}${corta?"":`<br><b>Escena.</b> ${sc.note}`}`:`<b>${sc.name}.</b> ${sc.note}`;
  try{history.replaceState(null,"",(corta||VIAJE?"#":"#t")+s+"."+step)}catch(e){}
 }
 function next(){const n=SC[S].steps.length;if(ST<n-1)go(S,ST+1,true);else if(S<SC.length-1)go(S+1,0,true)}
@@ -758,6 +916,9 @@ addEventListener("keydown",e=>{
  else if(e.key==="c"||e.key==="C")cambiarModo();
 });
 $("#modo").onclick=cambiarModo;chips();
+// al cambiar el tamaño de la ventana o cargar las fuentes, se vuelve a medir qué texto cabe
+const medir=()=>{side.querySelectorAll(".viejo").forEach(e=>e.classList.remove("viejo"));cabe()};
+addEventListener("resize",medir);document.fonts?.ready.then(medir);
 const hm=/^#t?(\d+)\.(\d+)$/.exec(location.hash),hs=hm?Math.min(+hm[1],SC.length-1):0;
 go(hs,hm?Math.min(+hm[2],SC[hs].steps.length-1):0,false);
 </script>
