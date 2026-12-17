@@ -542,7 +542,20 @@ $n$ & $m$ & AG $=\alpha$ & «sí» certificado & s AG (media) & s milp $\alpha$ 
 En las 25 instancias, todo $S$ pasó \code{verificador\_A} y nunca superó a $\alpha$.
 Toda vez que $|S|=m$, $h(S)$ pasó \code{verificador\_B}.
 
-\pendiente{Interpretar la Tabla 7 con sus palabras: ¿por qué el AG deja de llegar al óptimo cuando $n$ crece? ¿Qué gana y qué pierde frente a milp? ¿Por qué no puede responder «no»?}
+\textbf{Por qué deja de llegar al óptimo.}
+El AG para cuando llega a $|S|=m$ o tras 300 generaciones.
+Conforme crece $n$, el número de vértices crece mucho (de 63 con $n=5$ a 510 con $n=40$), pero la población y las generaciones no cambian.
+Entonces se va parando sin encontrar una solución óptima.
+Con $n=40$ le faltaron entre 1 y 3 vértices en las 5 instancias.
+
+\textbf{Qué gana y qué pierde frente a milp.}
+En $n=30$ y $n=40$ fue más rápido en promedio; hasta $n=20$, milp fue más rápido.
+Pierde la garantía: si no llega a $m$, no sabe si lo que encontró es lo mejor.
+
+\textbf{Por qué no puede responder «no».}
+Que no encuentre una solución no quiere decir que no exista, sino que no la encontró con el parámetro de parada que se le puso.
+Si ese parámetro se aumenta, existe la posibilidad de que llegue, pero tampoco es una certeza.
+En la batería pasan los dos casos: una instancia de $n=5$ se quedó en 20 de 21 porque no había más ($\alpha=20$), y una de $n=20$ se quedó en 84 cuando sí había 85.
 
 % ================================================================= REPRO
 \section*{Reproducibilidad}
