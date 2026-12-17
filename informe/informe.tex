@@ -257,8 +257,27 @@ Todos los literales que escogí son verdaderos en la misma asignación, y no pue
 $f(x)$ solo tiene esos dos tipos de aristas, así que ninguna une dos vértices de $S$.
 Por lo tanto, $S$ es un independiente de tamaño $m$. \hfill$\qed$
 
-\pendiente{Dirección $\Leftarrow$: si $f(x)$ tiene un independiente de tamaño $\ge m$, entonces $x$ es satisfacible.
-Probarla por separado de la anterior.}
+\textbf{Dirección $\Leftarrow$: si $f(x)$ tiene un independiente de tamaño $\ge m$, $x$ es satisfacible.}
+Sea $S$ un independiente de $f(x)$ con $|S|\ge m$.
+
+\emph{Un vértice por triángulo.}
+No hay dos vértices de $S$ que pertenezcan a la misma cláusula, porque habría una arista que los está uniendo.
+Entonces $S$ tiene máximo uno por triángulo.
+Si un triángulo se quedara sin ningún vértice, $S$ tendría como máximo $m-1$ vértices.
+Esto no es posible, porque $|S|\ge m$.
+Entonces $S$ tiene exactamente un vértice en cada triángulo.
+
+\emph{Asignación.}
+Hago verdadero cada literal que está en $S$.
+A las variables que no aparecen en $S$ les pongo F.
+No hay contradicción: $x_i$ y $\Nx_i$ no pueden estar los dos en $S$, porque son opuestos y hay una arista que los une.
+
+\emph{Cláusulas.}
+Cada cláusula tiene un vértice en $S$.
+Ese literal es verdadero, y con él ya se satisface la cláusula, sin importar los otros dos.
+Pasa lo mismo con todas las demás.
+Por lo tanto, la asignación satisface $x$. \hfill$\qed$
+
 
 \subsection*{(2.4) El regreso $h$}
 \textbf{Algoritmo} (\code{reduccion.h}).
