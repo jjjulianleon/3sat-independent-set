@@ -129,6 +129,15 @@ footer{flex:none;display:flex;align-items:center;gap:10px;padding:10px 24px 14px
 #count{flex:1;text-align:center;font:500 15px var(--mono);color:var(--mut)}
 #notes{position:fixed;left:16px;right:16px;bottom:84px;background:var(--ink);color:#fff;padding:18px 22px;border-radius:16px;font-size:21px;box-shadow:0 12px 30px rgba(27,31,59,.35);margin:0}
 #notes[hidden]{display:none}
+/* matriz del programa entero (escena «milp» de la app): una fila por restricción */
+.mat{flex:0 1 auto;min-height:130px;overflow:auto;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:4px 0;font:16px/1.45 var(--mono);white-space:pre}
+.mat div{display:flex;gap:26px;padding:0 14px;transition:background .3s}
+.mat div span:first-child{flex:none;width:17ch}
+.mat .cab{color:var(--mut);position:sticky;top:-4px;background:var(--card)}
+.mat i{font-style:normal;color:#A9AFC8}
+.mat .ya{background:#DDF1F3}
+@media (max-width:1000px){.mat{font-size:14px}.mat div{gap:12px;padding:0 10px}}
+body.guiada #stage:has(.mat){grid-template-rows:fit-content(66%) minmax(0,1fr)}
 /* modo guiado (solo en la app): figura a la izquierda; a la derecha, la explicación y el código que corre */
 #cod{display:none}
 body.guiada #cod{display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden;background:var(--ink);color:#C9CEE6;border-radius:16px;font:15px/1.5 var(--mono)}
@@ -147,7 +156,7 @@ body.guiada #eyebrow,body.guiada #simple,body.guiada #reset,body.guiada #notesBt
 #cod .sale{flex:none;margin:0;padding:8px 16px 12px;color:#7FE3EA;border-top:1px solid #3A4068;overflow-wrap:anywhere}
 #cod .barra{position:absolute;left:0;bottom:0;height:5px;width:100%;background:#7FE3EA;transform-origin:left;animation:barra linear both}
 @media (min-height:760px) and (min-width:1100px){body.guiada #cod{font-size:18px}}
-@media (max-height:620px){body.guiada #route{display:none}body.guiada #cod{font-size:14px;line-height:1.4}}
+@media (max-height:620px){body.guiada #stage:has(.mat){grid-template-rows:fit-content(56%) minmax(0,1fr)}body.guiada #route{display:none}body.guiada #cod{font-size:14px;line-height:1.4}}
 @keyframes barra{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #notes b{color:#7FE3EA}
 
@@ -342,7 +351,7 @@ function H(html,cls,a,parent=side){const d=document.createElement("div");d.class
 function say(html,a,parent=side){side.querySelectorAll(".line.new").forEach(x=>x.classList.remove("new"));const p=document.createElement("p");p.className="line new"+(a?" in":"");p.innerHTML=html;parent.appendChild(p);cabe();return p}
 // si el texto no cabe, se ocultan primero los elementos de pasos anteriores (los N0 primeros): lo actual siempre se lee entero
 let N0=0;
-function cabe(){for(const e of [...side.children].slice(0,N0)){if(side.scrollHeight<=side.clientHeight+2)break;e.classList.add("viejo")}side.scrollTop=side.scrollHeight}
+function cabe(){for(const e of [...side.children].slice(0,N0)){if(side.scrollHeight<=side.clientHeight+2)break;if(!e.matches(".mat"))e.classList.add("viejo")}side.scrollTop=side.scrollHeight}
 function limpia(){side.innerHTML="";N0=0}
 const vb=s=>svg.setAttribute("viewBox",s); // encuadre de la figura
 const setS=l=>"{"+l.join(", ")+"}";
@@ -806,13 +815,22 @@ function escenasViaje(V){
   (c,a)=>H(`<div class="counter"><b>k = ${V.k}</b><span>= m</span><span class="f">N = 3m = ${V.N} vértices · |E| = ${V.E} ≤ 3m + C(3m, 2) = O(m²)</span></div>`,"",a)
   ]});
  L.push({name:"milp",at:["X","FX","MILP"],tok:"MILP",ref:"1.2 · 1.4",key:draw,full:!draw,idea:"El programa entero de f(x), resuelto con milp",
-  cod:[["programa_A","M = np.zeros","return",`M tiene ${V.E+1} filas y ${V.N} columnas`,"M[r, list"],["_correr","return milp","options",`status ${V.status} en ${V.seg.toFixed(3)} s`],
+  cod:[["programa_A","M = np.zeros","",`M tiene ${V.E+1} filas y ${V.N} columnas, todo en 0`],["programa_A","for r, (u, v)","M[r, u]",`${V.E} filas, cada una con dos unos`],["programa_A","M[len(aristas), :]","return",`límites: cada arista máximo 1; el total, mínimo ${V.k}`,"M[r, list"],["_correr","return milp","options",`status ${V.status} en ${V.seg.toFixed(3)} s`],
    ...V.estado==="si"?[["resolver_A","if res.status == 0","S = [",corto("S = "+py(V.S))],["verificador_A","S = set","return not","True"]]
     :V.estado==="no"?[["resolver_A","if res.status == 2",'return "no"','"no"']]:[["resolver_A",'return "indeterminado"',"",'"indeterminado"']]],
   note:"Una variable x_v ∈ {0,1} por vértice, x_u + x_v ≤ 1 por arista y Σ x_v ≥ k. El solver no se cree: leemos el estado y verificamos.",
   steps:[
   (c,a)=>{gr(c,a);H(`<div class="counter"><b>${V.N}</b><span>variables</span><b>${V.E+1}</b><span>restricciones</span><span class="f">x<sub>v</sub> ∈ {0,1} · x<sub>u</sub> + x<sub>v</sub> ≤ 1 por arista · Σ x<sub>v</sub> ≥ k = ${V.k}</span></div>`,"",a)},
-  (c,a)=>{say(`milp (scipy ${V.scipy}): <b>status ${V.status}</b> en ${V.seg.toFixed(3)} s${V.nodos!=null?`, ${V.nodos} nodos de branch and bound`:""}.`,a);
+  (c,a)=>{const Es=fx(V.F).E,ver=Es.slice(0,60); // con más de 60 aristas se muestran las primeras
+   limpia();
+   say(`Cada arista es una fila de M: un 1 en sus dos vértices. <b>x[v]</b> es la variable del vértice v.`,a);
+   c.mat=H(`<div class="cab"><span>restricción</span><span>${V.N<=12?[...lab.keys()].join(" ")+"  ← vértice":"fila de M"}</span></div>`,"mat",a);
+   c.fila=(regla,uno)=>{c.mat.querySelector(".ya")?.classList.remove("ya");const d=document.createElement("div");d.className="ya";
+    d.innerHTML=`<span>${regla}</span><span>${lab.slice(0,40).map((_,v)=>uno(v)?"<b>1</b>":"<i>0</i>").join(V.N<=12?" ":"")}${V.N>40?"…":""}</span>`;c.mat.appendChild(d);c.mat.scrollTop=c.mat.scrollHeight};
+   seq(a,ver,Math.min(450,9000/ver.length),([u,v])=>{if(c.g){c.g.allE("hot",false);c.g.e(u,v).classList.add("hot")}c.fila(`x[${u}] + x[${v}] ≤ 1`,w=>w===u||w===v)},
+    ()=>{if(c.g)c.g.allE("hot",false);if(Es.length>60)c.mat.insertAdjacentHTML("beforeend",`<div><span>… y ${Es.length-60} más</span></div>`);c.mat.scrollTop=c.mat.scrollHeight})},
+  (c,a)=>{c.mat.previousElementSibling.remove();N0&&N0--;say(`La última fila suma todos: al menos k = <b>${V.k}</b>.<br>Eso es lo que recibe milp.`,a);c.fila(`Σ x[v] ≥ ${V.k}`,()=>true)},
+  (c,a)=>{c.mat.remove();say(`milp (scipy ${V.scipy}): <b>status ${V.status}</b> en ${V.seg.toFixed(3)} s${V.nodos!=null?`, ${V.nodos} nodos de branch and bound`:""}.`,a);
    H(`<p class="src">${V.mensaje}</p>`,"",a);
   },
   ...V.estado==="si"?[(c,a)=>{if(c.g)seq(a,V.S,Math.max(40,1200/V.S.length),v=>c.g.vc(v,"sel"));
@@ -940,8 +958,11 @@ function go(s,step,a){
  notes.innerHTML=gu?`<b>${gu[0]} · unos ${segs(gu[1])} s.</b> ${gu[1]}${corta?"":`<br><b>Escena.</b> ${sc.note}`}`:`<b>${sc.name}.</b> ${sc.note}`;
  clearTimeout(reloj);side.style.zoom=1;
  if(guiada){
+  document.body.classList.add("replay");medir(); // se mide sin animaciones: las de entrada desplazan el texto y parecería que no cabe
   for(let z=1;side.scrollHeight>side.clientHeight+2&&z>.75;)side.style.zoom=z-=.03; // comparte la columna con el código: se encoge lo justo
-  codigo(sc.cod?.[step],a);programar()}
+  document.body.classList.remove("replay");
+  codigo(sc.cod?.[step],a);programar();
+  const t=side.querySelector(".mat");if(t)t.scrollTop=t.scrollHeight}
  try{history.replaceState(null,"",(corta||VIAJE?"#":"#t")+s+"."+step)}catch(e){}
 }
 function next(){const n=SC[S].steps.length;if(ST<n-1)go(S,ST+1,true);else if(S<SC.length-1)go(S+1,0,true)}
