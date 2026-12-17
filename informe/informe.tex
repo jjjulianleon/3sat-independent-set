@@ -309,7 +309,7 @@ Si el mismo literal aparece dos veces en $S$, $h$ escribe dos veces el mismo val
 \emph{$h(S)$ satisface cada cláusula.}
 $S$ tiene un vértice en cada triángulo: el conteo de (2.3), dirección $\Leftarrow$, solo usa esos dos datos.
 $h$ hace verdadero ese literal, y con él ya se satisface la cláusula.
-Las variables que $S$ no toca quedan en F, pero cualquier valor sirve, porque ninguna cláusula depende de ellas.
+Las variables que $S$ no toca quedan en F, pero cualquier valor sirve, porque cada cláusula ya se satisface con su literal de $S$.
 Por lo tanto, $h(S)$ satisface $x$. \hfill$\qed$
 
 \textbf{La $S$ del solver.}
