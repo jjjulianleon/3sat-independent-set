@@ -221,8 +221,21 @@ $\max_{uv\in E}(x_u+x_v)$ & --- & $1$\\\bottomrule
 {\footnotesize Tabla 2. Salida de \code{traza.py} y de \code{relajacion\_A} sobre esa instancia.}
 \end{center}
 
-\pendiente{Explicar con sus palabras qué dice este caso sobre usar \emph{solo} programación lineal para A.
-Relacionarlo con la Tabla 2 y con el párrafo «Por qué programación ENTERA» del enunciado.}
+\textbf{Qué dice esto sobre usar solo programación lineal.}
+El hecho de que la relajación diga que es factible no me permite concluir que el grafo tiene un independiente de tamaño $k$.
+Si se le dan valores fraccionarios, puede llegar a un resultado que parece correcto, pero que realmente no se puede cumplir: no puede haber fracciones de vértices en $S$.
+Simplemente un vértice está o no está.
+
+En la Tabla 2, el entero dice «no» y la relajación dice «factible».
+Se ve a mano poniendo $x_v=\tfrac13$ en los 24 vértices: cada arista suma $\tfrac23\le 1$ y el total es $24\cdot\tfrac13=8=k$.
+Pasa lo mismo con cualquier fórmula, porque $f(x)$ siempre tiene $3m$ vértices y $k=m$:
+\[
+\sum_{v}x_v = 3m\cdot\tfrac13 = m = k .
+\]
+Entonces, sobre $f(x)$, la relajación siempre dice «factible», tenga o no solución la fórmula.
+
+Es lo que advierte el enunciado (pág.~1): un programa lineal se resuelve en tiempo polinomial, y si con eso bastara para un problema NP-completo, tendríamos P = NP.
+La relajación solo sirve en un sentido: si ni con fracciones hay solución, tampoco la hay con 0 y 1.
 
 % ================================================================= PARTE 2
 \section{B, la traducción y el regreso}
